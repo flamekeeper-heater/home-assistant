@@ -68,7 +68,8 @@ heat_exchanger_temperature: {domain: sensor, name: Heat exchanger temperature, n
 supply_voltage: {domain: sensor, name: Supply voltage, note: The battery voltage at the heater.}
 fan_speed: {domain: sensor, name: Fan speed, note: The fan's speed.}
 fuel_pump_frequency: {domain: sensor, name: Fuel pump frequency, note: 'The fuel pump''s rate, in strokes a second.'}
-glow_plug_power: {domain: sensor, name: Glow plug power, note: The power the glow plug draws.}
+glow_plug_power: {domain: sensor, name: Glow plug power, note: 'The power the glow plug takes, measured: the mean of the last second.'}
+glow_plug_target_power: {domain: sensor, name: Glow plug target power, note: The power the board asks of the glow plug.}
 glow_plug_voltage: {domain: sensor, name: Glow plug voltage, note: The glow plug's voltage.}
 glow_plug_current: {domain: sensor, name: Glow plug current, note: The glow plug's current.}
 fan_voltage: {domain: sensor, name: Fan voltage, note: The fan's voltage.}

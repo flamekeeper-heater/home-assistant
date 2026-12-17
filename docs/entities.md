@@ -105,7 +105,8 @@ Home Assistant puts the heater's name in front and builds the entity id from bot
 | Supply voltage | The battery voltage at the heater. |
 | Fan speed | The fan's speed. |
 | Fuel pump frequency | The fuel pump's rate, in strokes a second. |
-| Glow plug power | The power the glow plug draws. |
+| Glow plug power | The power the glow plug takes, measured: the mean of the last second. |
+| Glow plug target power | The power the board asks of the glow plug. |
 | Glow plug voltage | The glow plug's voltage. |
 | Glow plug current | The glow plug's current. |
 | Fan voltage | The fan's voltage. |

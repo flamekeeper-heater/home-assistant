@@ -387,6 +387,7 @@ views:
       - entity: sensor.diesel_heater_fuel_rate
       - entity: sensor.diesel_heater_fuel_used_this_run
       - entity: sensor.diesel_heater_glow_plug_power
+      - entity: sensor.diesel_heater_glow_plug_target_power
       - entity: sensor.diesel_heater_glow_plug_voltage
       - entity: sensor.diesel_heater_glow_plug_current
       - entity: sensor.diesel_heater_fan_voltage

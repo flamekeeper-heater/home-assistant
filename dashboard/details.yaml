@@ -25,6 +25,7 @@ sections:
           - entity: $fuel_rate
           - entity: $fuel_used_this_run
           - entity: $glow_plug_power
+          - entity: $glow_plug_target_power
           - entity: $glow_plug_voltage
           - entity: $glow_plug_current
           - entity: $fan_voltage
