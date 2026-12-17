@@ -1,0 +1,60 @@
+blueprint:
+  name: "Flamekeeper: stop when a window opens"
+  description: >-
+    Turns the heater off when a door or window has been open for some minutes while it heats. The
+    heater then stops as it always does, cooling itself down first. It is not started again when
+    the window closes.
+  domain: automation
+  author: Flamekeeper
+  source_url: https://github.com/flamekeeper-heater/home-assistant/blob/main/blueprints/automation/flamekeeper/stop_on_open_window.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    heater:
+      name: Heater
+      description: The heater's thermostat entity.
+      selector:
+        entity:
+          filter:
+            - domain: climate
+              integration: esphome
+    openings:
+      name: Doors and windows
+      selector:
+        entity:
+          multiple: true
+          filter:
+            - domain: binary_sensor
+              device_class: [door, window, opening, garage_door]
+    open_for:
+      name: Open for
+      description: How long one must stay open before the heater is turned off.
+      default: {minutes: 2}
+      selector:
+        duration:
+    then:
+      name: Then also do
+      description: Anything else to do after the heater is turned off, such as a notification. Optional.
+      default: []
+      selector:
+        action:
+
+mode: single
+max_exceeded: silent
+
+triggers:
+  - trigger: state
+    entity_id: !input openings
+    to: "on"
+    for: !input open_for
+
+conditions:
+  - condition: state
+    entity_id: !input heater
+    state: heat
+
+actions:
+  - action: climate.turn_off
+    target:
+      entity_id: !input heater
+  - sequence: !input then

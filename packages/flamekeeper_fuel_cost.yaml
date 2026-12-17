@@ -1,0 +1,45 @@
+# What the heater's fuel costs: today, and for the run in progress (between runs, the last one).
+#
+# To use it: put this file in your Home Assistant's `packages` folder (configuration.yaml needs
+# `homeassistant: packages: !include_dir_named packages`). Replace `diesel_heater_` (from the name
+# a new board has, "Diesel heater") everywhere in it with what your heater's entity ids start with
+# (open one of its entities to see). Restart, and set "Flamekeeper fuel price" to what a litre
+# costs you. The README has the same steps for the Helpers page, with no file.
+#
+# The cost of a run needs the heater's "Fuel used this run" sensor: update the heater's firmware
+# if it has none.
+
+input_number:
+  flamekeeper_fuel_price:
+    name: Flamekeeper fuel price
+    icon: mdi:gas-station
+    min: 0
+    max: 20
+    step: 0.001
+    mode: box
+    unit_of_measurement: per L
+
+utility_meter:
+  flamekeeper_fuel_used_today:
+    name: Flamekeeper fuel used today
+    source: sensor.diesel_heater_fuel_used
+    cycle: daily
+
+template:
+  - sensor:
+      - name: Flamekeeper fuel cost today
+        unique_id: flamekeeper_fuel_cost_today
+        icon: mdi:cash
+        state_class: total
+        state: >-
+          {{ (states('sensor.flamekeeper_fuel_used_today') | float * states('input_number.flamekeeper_fuel_price') | float) | round(2) }}
+        availability: >-
+          {{ has_value('sensor.flamekeeper_fuel_used_today') and has_value('input_number.flamekeeper_fuel_price') }}
+      - name: Flamekeeper fuel cost this run
+        unique_id: flamekeeper_fuel_cost_this_run
+        icon: mdi:cash
+        state_class: total
+        state: >-
+          {{ (states('sensor.diesel_heater_fuel_used_this_run') | float * states('input_number.flamekeeper_fuel_price') | float) | round(2) }}
+        availability: >-
+          {{ has_value('sensor.diesel_heater_fuel_used_this_run') and has_value('input_number.flamekeeper_fuel_price') }}

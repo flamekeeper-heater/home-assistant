@@ -1,0 +1,80 @@
+# Advanced: the tuning the Flamekeeper app keeps in each settings page's Advanced section, under the
+# same page names, then the loose ones.
+title: Advanced
+path: advanced
+icon: mdi:tune-vertical-variant
+type: sections
+max_columns: 2
+sections:
+  # Two columns, each one section, so nothing leaves a gap beside a taller neighbour.
+  - type: grid
+    cards:
+      - type: heading
+        heading: Thermostat
+        icon: mdi:thermostat
+      - type: entities
+        entities:
+          - entity: $thermostat_band
+            name: Band
+          - entity: $thermostat_catch_up_time
+            name: Catch-up time
+          - entity: $thermostat_min_power
+            name: Least power
+          - entity: $thermostat_ramp_up
+            name: Ramp up
+          - entity: $thermostat_ramp_down
+            name: Ramp down
+          - entity: $thermostat_stop_above_target
+            name: Stop above target
+          - entity: $thermostat_start_below_target
+            name: Start below target
+          - entity: $thermostat_min_run_time
+            name: Shortest run
+          - entity: $thermostat_min_off_time
+            name: Shortest time off
+          - entity: $thermostat_power_without_room_temperature
+            name: Power without a room temperature
+
+      - type: heading
+        heading: Other
+        icon: mdi:dots-horizontal
+      - type: entities
+        entities:
+          - entity: $flame_out_temperature
+      # Heater parameters set with the board's set_parameter action wait here until saved.
+      - type: heading
+        heading: Heater parameters
+        heading_style: subtitle
+        icon: mdi:playlist-edit
+      - type: entities
+        entities:
+          - entity: $settings_status
+          - entity: $setting_changes_pending
+          - entity: $save_settings_to_heater
+          - entity: $discard_setting_changes
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Fuel mixture
+        icon: mdi:fire
+      - type: entities
+        entities:
+          - entity: $altitude
+          - entity: $altitude_offset
+          - entity: $altitude_trim_minimum_elevation
+          - entity: $altitude_fuel_reduction_per_1000_m
+          - entity: $altitude_max_fuel_reduction
+          - entity: $altitude_smoothing_time
+          - entity: $altitude_trim_deadband
+
+      - type: heading
+        heading: Maintenance
+        icon: mdi:wrench-clock
+      - type: entities
+        entities:
+          - entity: $carbon_builds_below
+          - entity: $carbon_burns_off_above
+          - entity: $time_to_burn_off
+          - entity: $alert_when_off_by
+            name: Glow plug alert when off by

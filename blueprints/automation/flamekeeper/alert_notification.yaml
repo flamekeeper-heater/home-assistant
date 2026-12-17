@@ -1,0 +1,105 @@
+blueprint:
+  name: "Flamekeeper: alert notification"
+  description: >-
+    Sends a notification to a phone when the heater raises an alert: low fuel, low battery, or any
+    other you pick. The notification says what happened and what to do. The board decides when (its
+    own "Low fuel alert at" and "Low battery cut-off" settings); this only tells you. An alert is
+    announced once, when it appears.
+  domain: automation
+  author: Flamekeeper
+  source_url: https://github.com/flamekeeper-heater/home-assistant/blob/main/blueprints/automation/flamekeeper/alert_notification.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    alerts_sensor:
+      name: Alerts sensor
+      description: The heater's "Alerts" sensor.
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              integration: esphome
+    alerts:
+      name: Alerts to announce
+      default: [Fuel low, Fuel too low to run, Battery low]
+      selector:
+        select:
+          multiple: true
+          options:
+            - Fuel low
+            - Fuel too low to run
+            - Burn problem
+            - Frost protection and timers off
+            - No reading from the room sensor
+            - Clock not set
+            - Frost protection has no room temperature
+            - Battery low
+            - Glow plug wearing out
+            - Carbon buildup is high
+            - CO alarm
+            - CO sensor fault
+            - Glow plug may be the wrong type
+            - Fan-only or priming fault
+            - Safety chip update failed
+    notify_device:
+      name: Phone to notify
+      description: A phone or tablet with the Home Assistant app.
+      selector:
+        device:
+          filter:
+            - integration: mobile_app
+    then:
+      name: Then also do
+      description: Anything else to do when an alert appears. Optional.
+      default: []
+      selector:
+        action:
+
+mode: queued
+max_exceeded: silent
+
+variables:
+  wanted: !input alerts
+  # What the phone shows for each alert: what happened, then what to do.
+  sentences:
+    Fuel low: "Fuel low. Refuel soon."
+    Fuel too low to run: "Fuel too low to run: the heater stopped. Fill the tank, then tap Tank filled in the Flamekeeper app."
+    Burn problem: "Burn problem: the heater stopped by itself or reported a fault."
+    Frost protection and timers off: "Frost protection and timers are off after a problem. Open the Flamekeeper app to turn them on."
+    No reading from the room sensor: "The room sensor (the wired sensor or the Bluetooth thermometer) has sent no reading for 10 minutes. Check the sensor."
+    Clock not set: "Timers are paused because the heater lost the time, usually after a power cut. Open the Flamekeeper app to set it."
+    Frost protection has no room temperature: "Frost protection cannot start the heater: there is no room temperature. Check the room temperature source in the Flamekeeper app."
+    Battery low: "Battery low: the heater stopped and will not start until the battery is charged."
+    Glow plug wearing out: "The glow plug may be wearing out. Plan to replace it."
+    Carbon buildup is high: "Carbon buildup is high: run the heater hot to burn it off."
+    CO alarm: "CO alarm: the heater was stopped. Ventilate the space."
+    CO sensor fault: "CO sensor fault: the heater runs without CO protection."
+    Glow plug may be the wrong type: "The glow plug may be the wrong type. Set Glow plug voltage to match your glow plug (12 V or 24 V), then tap New glow plug fitted in Maintenance."
+    Fan-only or priming fault: "Fan only or priming stopped with a fault. Open the Flamekeeper app for the reason."
+    Safety chip update failed: "Safety chip update failed. Open the Flamekeeper app to try again."
+
+triggers:
+  - trigger: state
+    entity_id: !input alerts_sensor
+    not_to: [unavailable, unknown]
+
+conditions:
+  # A restart or a reconnect is not a new alert.
+  - condition: template
+    value_template: "{{ trigger.from_state is not none and trigger.from_state.state not in ['unavailable', 'unknown'] }}"
+
+actions:
+  - variables:
+      before: "{{ trigger.from_state.state.split(', ') }}"
+      new: "{{ trigger.to_state.state.split(', ') | select('in', wanted) | reject('in', before) | list }}"
+      heater: "{{ device_attr(trigger.entity_id, 'name_by_user') or device_attr(trigger.entity_id, 'name') or 'Heater' }}"
+  - condition: template
+    value_template: "{{ new | count > 0 }}"
+  - device_id: !input notify_device
+    domain: mobile_app
+    type: notify
+    title: "{{ heater }}"
+    # One line per alert; a name with no sentence is sent as it is.
+    message: >-
+      {% for name in new %}{{ sentences.get(name, name) }}{{ '\n' if not loop.last }}{% endfor %}
+  - sequence: !input then

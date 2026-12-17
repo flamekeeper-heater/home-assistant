@@ -1,0 +1,160 @@
+# Details: every live reading, the upkeep counters, the AUX wires and the board itself. A row for
+# an entity that only some boards have is left out on the others.
+title: Details
+path: details
+icon: mdi:chart-line
+type: sections
+max_columns: 2
+sections:
+  # Two columns, each one section, so nothing leaves a gap beside a taller neighbour.
+  - type: grid
+    cards:
+      - type: heading
+        heading: Burner
+        icon: mdi:fire
+      - type: custom:flamekeeper-history-card
+        hours: 6
+        state: $run_state
+        series:
+          - {entity: $fuel_pump_frequency, name: Fuel pump, tone: clean_burn}
+          - {entity: $fan_speed, name: Fan, tone: cold}
+        grid_options: {columns: full, rows: auto}
+      - type: entities
+        entities:
+          - entity: $power_demand
+          - entity: $fuel_rate
+          - entity: $fuel_used_this_run
+          - entity: $glow_plug_power
+          - entity: $glow_plug_voltage
+          - entity: $glow_plug_current
+          - entity: $fan_voltage
+          - entity: $fan_current
+          - entity: $pump_current
+          - entity: $intake_air_temperature
+          - entity: $altitude
+          - entity: $fault_reason
+
+      - type: heading
+        heading: Priming
+        heading_style: subtitle
+        icon: mdi:gas-station
+      - type: tile
+        entity: $prime_fuel_pump
+        name: Prime fuel pump
+        hide_state: true
+        grid_options: {columns: 6}
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target: {entity_id: $prime_fuel_pump}
+          confirmation:
+            text: Prime the fuel pump? Use it only when you are at the heater.
+      - type: tile
+        entity: $stop_priming
+        name: Stop priming
+        hide_state: true
+        grid_options: {columns: 6}
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target: {entity_id: $stop_priming}
+      - type: tile
+        entity: $priming_time_left
+        name: Priming time left
+        grid_options: {columns: full}
+        visibility:
+          - condition: numeric_state
+            entity: $priming_time_left
+            above: 0
+
+      - type: heading
+        heading: Board
+        icon: mdi:chip
+      - type: entities
+        entities:
+          - entity: $controller_status
+          - entity: $board_temperature
+          - entity: $barometric_pressure
+          - entity: $wifi_signal
+          - entity: $relay
+          - entity: $bluetooth_devices
+          - entity: $uptime
+          - entity: $last_reset_reason
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Upkeep
+        icon: mdi:wrench-clock
+      - type: entities
+        entities:
+          - entity: $carbon_buildup
+          - entity: $burner_hours
+          - entity: $glow_plug_hours
+          - entity: $running_time
+          - entity: $fuel_used
+          - entity: $last_heater_fault
+          - entity: $heater_fault_log_entries
+      - type: tile
+        entity: $reset_carbon_buildup
+        name: Reset carbon buildup
+        hide_state: true
+        grid_options: {columns: full}
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target: {entity_id: $reset_carbon_buildup}
+          confirmation: {text: "Set the carbon buildup back to 0?"}
+      - type: tile
+        entity: $new_glow_plug_fitted
+        name: New glow plug fitted
+        hide_state: true
+        grid_options: {columns: full}
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target: {entity_id: $new_glow_plug_fitted}
+          confirmation: {text: "Forget the old glow plug's readings?"}
+      - type: tile
+        entity: $clear_heater_fault_log
+        name: Clear heater fault log
+        grid_options: {columns: full}
+        hide_state: true
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target: {entity_id: $clear_heater_fault_log}
+          confirmation: {text: "Clear the heater's fault log?"}
+
+      # Only on a board with the AUX wires.
+      - type: heading
+        heading: AUX wires
+        heading_style: subtitle
+        icon: mdi:electric-switch
+      - type: entities
+        entities:
+          - entity: $aux1
+          - entity: $aux1_voltage
+          - entity: $aux1_switch
+          - entity: $aux2
+          - entity: $aux2_voltage
+          - entity: $aux2_switch
+
+      - type: heading
+        heading: Heater firmware
+        icon: mdi:progress-upload
+      - type: entities
+        entities:
+          - entity: $heater_firmware
+          - entity: $heater_firmware_update_status
+          - entity: $heater_firmware_update_progress
+      - type: tile
+        entity: $update_heater_firmware
+        name: Update heater firmware
+        grid_options: {columns: full}
+        hide_state: true
+        tap_action:
+          action: perform-action
+          perform_action: button.press
+          target: {entity_id: $update_heater_firmware}
+          confirmation: {text: "Update the heater's firmware now? The heater must be off."}

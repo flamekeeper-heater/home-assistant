@@ -1,0 +1,98 @@
+blueprint:
+  name: "Flamekeeper: warm by a set time"
+  description: >-
+    Starts the heater some minutes before a time of day, on the days you pick, so the room is warm
+    by then. It starts the heater in the mode and at the target it was last left in, and only when
+    the heater is off. It can stop the heater again some time after, for the days nobody comes.
+  domain: automation
+  author: Flamekeeper
+  source_url: https://github.com/flamekeeper-heater/home-assistant/blob/main/blueprints/automation/flamekeeper/preheat_before_time.yaml
+  homeassistant:
+    min_version: "2024.10.0"
+  input:
+    heater:
+      name: Heater
+      description: The heater's thermostat entity.
+      selector:
+        entity:
+          filter:
+            - domain: climate
+              integration: esphome
+    warm_by:
+      name: Warm by
+      default: "07:00:00"
+      selector:
+        time:
+    minutes_ahead:
+      name: Start this long before
+      default: 30
+      selector:
+        number: {min: 5, max: 180, step: 5, unit_of_measurement: min, mode: slider}
+    days:
+      name: Days
+      description: The days it starts on.
+      default: [mon, tue, wed, thu, fri, sat, sun]
+      selector:
+        select:
+          multiple: true
+          options:
+            - {label: Monday, value: mon}
+            - {label: Tuesday, value: tue}
+            - {label: Wednesday, value: wed}
+            - {label: Thursday, value: thu}
+            - {label: Friday, value: fri}
+            - {label: Saturday, value: sat}
+            - {label: Sunday, value: sun}
+    stop_after:
+      name: Stop this long after
+      description: >-
+        Minutes after the set time at which the heater is turned off again, unless someone turned
+        it off before. 0 leaves it running until someone stops it. A restart of Home Assistant in
+        between also leaves it running.
+      default: 120
+      selector:
+        number: {min: 0, max: 600, step: 10, unit_of_measurement: min, mode: box}
+
+mode: single
+max_exceeded: silent
+
+trigger_variables:
+  warm_by: !input warm_by
+  minutes_ahead: !input minutes_ahead
+
+variables:
+  minutes_ahead: !input minutes_ahead
+  stop_after: !input stop_after
+
+triggers:
+  - trigger: template
+    value_template: >-
+      {{ now().strftime('%H:%M') == (today_at(warm_by) - timedelta(minutes=minutes_ahead)).strftime('%H:%M') }}
+
+conditions:
+  - condition: time
+    weekday: !input days
+  - condition: state
+    entity_id: !input heater
+    state: "off"
+
+actions:
+  - action: climate.set_hvac_mode
+    target:
+      entity_id: !input heater
+    data:
+      hvac_mode: heat
+  # Turned off again only if nobody turned it off in between.
+  - condition: template
+    value_template: "{{ stop_after > 0 }}"
+  - wait_for_trigger:
+      - trigger: state
+        entity_id: !input heater
+        to: "off"
+    timeout:
+      minutes: "{{ minutes_ahead + stop_after }}"
+  - condition: template
+    value_template: "{{ wait.trigger is none }}"
+  - action: climate.turn_off
+    target:
+      entity_id: !input heater

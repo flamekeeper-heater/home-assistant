@@ -1,0 +1,671 @@
+# The Flamekeeper dashboard as plain YAML, for people who do not install the plugin: make a new
+# dashboard, open its raw configuration editor and paste this. Every entity id starts with
+# `diesel_heater_`, from the name a new board has ("Diesel heater"). A board adds part of its
+# address to that name, and you may have renamed it: replace `diesel_heater_` everywhere with
+# what your heater's ids start with (open one of its entities to see). It does not follow
+# firmware updates as the plugin does. Three cards are the plugin's own (the heat exchanger, the
+# fuel tank and the last hours, each `custom:flamekeeper-...`): install the plugin for them, or
+# take those cards out. Written by tools/build.py.
+views:
+- title: Overview
+  path: overview
+  icon: mdi:radiator
+  type: sections
+  max_columns: 2
+  badges:
+  - type: entity
+    entity: sensor.diesel_heater_run_state
+  - type: entity
+    entity: sensor.diesel_heater_room_temperature
+  - type: entity
+    entity: sensor.diesel_heater_fuel_left
+  - type: entity
+    entity: sensor.diesel_heater_supply_voltage
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Heater
+      icon: mdi:radiator
+      badges:
+      - type: entity
+        entity: sensor.diesel_heater_controller_status
+    - type: tile
+      entity: sensor.diesel_heater_setup
+      name: Setup
+      grid_options:
+        columns: full
+      color: orange
+      visibility:
+      - condition: state
+        entity: sensor.diesel_heater_setup
+        state_not:
+        - Set up
+        - unavailable
+        - unknown
+    - type: tile
+      entity: sensor.diesel_heater_alerts
+      name: Alerts
+      color: red
+      grid_options:
+        columns: 6
+      visibility:
+      - condition: state
+        entity: sensor.diesel_heater_alerts
+        state_not:
+        - None
+        - unavailable
+        - unknown
+    - type: tile
+      entity: button.diesel_heater_clear_alerts
+      name: Clear
+      hide_state: true
+      grid_options:
+        columns: 6
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.diesel_heater_clear_alerts
+      visibility:
+      - condition: state
+        entity: sensor.diesel_heater_alerts
+        state_not:
+        - None
+        - unavailable
+        - unknown
+    - type: tile
+      entity: sensor.diesel_heater_error
+      name: Heater fault
+      color: red
+      state_content:
+      - state
+      - last_changed
+      grid_options:
+        columns: 6
+      visibility:
+      - condition: state
+        entity: sensor.diesel_heater_error
+        state_not:
+        - None
+        - unavailable
+        - unknown
+    - type: tile
+      entity: button.diesel_heater_reset_heater_fault
+      name: Reset
+      hide_state: true
+      grid_options:
+        columns: 6
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.diesel_heater_reset_heater_fault
+        confirmation:
+          text: Reset the heater's fault?
+      visibility:
+      - condition: state
+        entity: sensor.diesel_heater_error
+        state_not:
+        - None
+        - unavailable
+        - unknown
+    - type: thermostat
+      entity: climate.diesel_heater_heater
+      name: Heater
+      show_current_as_primary: true
+      grid_options:
+        columns: full
+        rows: 5
+      features:
+      - type: climate-hvac-modes
+        style: icons
+        hvac_modes:
+        - 'off'
+        - heat
+        - fan_only
+    - type: tile
+      entity: select.diesel_heater_heat_mode
+      name: Heat by
+      icon: mdi:tune-variant
+      grid_options:
+        columns: full
+        rows: 1
+      features_position: inline
+      features:
+      - type: select-options
+    - type: tile
+      entity: number.diesel_heater_power
+      name: Power
+      icon: mdi:speedometer
+      grid_options:
+        columns: full
+        rows: 1
+      features_position: inline
+      features:
+      - type: numeric-input
+        style: slider
+      visibility:
+      - condition: or
+        conditions:
+        - condition: state
+          entity: select.diesel_heater_heat_mode
+          state: Power level
+        - condition: state
+          entity: climate.diesel_heater_heater
+          state: fan_only
+    - type: tile
+      entity: sensor.diesel_heater_run_state
+      name: State
+      state_content:
+      - state
+      - last_changed
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.diesel_heater_power_demand
+      name: Burning at
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: sensor.diesel_heater_run_started_by
+      name: Started by
+      grid_options:
+        columns: 6
+      visibility:
+      - condition: state
+        entity: sensor.diesel_heater_run_started_by
+        state_not:
+        - Not running
+        - unavailable
+        - unknown
+    - type: tile
+      entity: sensor.diesel_heater_failsafe_time_left
+      name: Failsafe
+      grid_options:
+        columns: 6
+      visibility:
+      - condition: state
+        entity: sensor.diesel_heater_run_started_by
+        state: Home Assistant
+      - condition: numeric_state
+        entity: sensor.diesel_heater_failsafe_time_left
+        above: 0
+    - type: heading
+      heading: Fuel and battery
+      icon: mdi:barrel
+    - type: custom:flamekeeper-fuel-card
+      entity: sensor.diesel_heater_fuel_left
+      tank_size: number.diesel_heater_tank_size
+      low: number.diesel_heater_low_fuel_alert_at
+      stop: number.diesel_heater_stop_the_heater_at
+      this_run: sensor.diesel_heater_fuel_used_this_run
+      rate: sensor.diesel_heater_fuel_rate
+      grid_options:
+        columns: full
+        rows: auto
+    - type: tile
+      entity: button.diesel_heater_fuel_tank_filled
+      name: Tank filled
+      icon: mdi:gas-station
+      hide_state: true
+      vertical: true
+      grid_options:
+        columns: 6
+        rows: 2
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.diesel_heater_fuel_tank_filled
+        confirmation:
+          text: Mark the tank as full?
+    - type: tile
+      entity: sensor.diesel_heater_supply_voltage
+      name: Battery
+      grid_options:
+        columns: 6
+      features:
+      - type: trend-graph
+        hours_to_show: 12
+    - type: tile
+      entity: sensor.diesel_heater_carbon_monoxide
+      name: Carbon monoxide
+      grid_options:
+        columns: 6
+      visibility:
+      - condition: state
+        entity: sensor.diesel_heater_co_sensor
+        state_not:
+        - Not fitted
+        - unavailable
+        - unknown
+    - type: tile
+      entity: sensor.diesel_heater_co_sensor
+      name: CO sensor
+      grid_options:
+        columns: 6
+      visibility:
+      - condition: state
+        entity: sensor.diesel_heater_co_sensor
+        state_not:
+        - Not fitted
+        - unavailable
+        - unknown
+  - type: grid
+    cards:
+    - type: heading
+      heading: Burn
+      icon: mdi:fire
+      badges:
+      - type: entity
+        entity: sensor.diesel_heater_room_temperature
+    - type: custom:flamekeeper-exchanger-card
+      entity: sensor.diesel_heater_heat_exchanger_temperature
+      carbon: sensor.diesel_heater_carbon_buildup
+      flame_out: number.diesel_heater_flame_out_temperature
+      builds_below: number.diesel_heater_carbon_builds_below
+      burns_off: number.diesel_heater_carbon_burns_off_above
+      tracking: switch.diesel_heater_track_carbon_buildup
+      grid_options:
+        columns: full
+        rows: auto
+    - type: gauge
+      entity: sensor.diesel_heater_fuel_pump_frequency
+      visibility:
+      - condition: state
+        entity: sensor.diesel_heater_fuel_pump_frequency
+        state_not:
+        - unavailable
+        - unknown
+      name: Fuel pump
+      needle: true
+      min: 0
+      max: 6
+      grid_options:
+        columns: 6
+        rows: 3
+      segments:
+      - from: 0
+        color: '#3b8fe0'
+      - from: 1
+        color: '#4fa45a'
+      - from: 4
+        color: '#f0952a'
+    - type: gauge
+      entity: sensor.diesel_heater_fan_speed
+      visibility:
+      - condition: state
+        entity: sensor.diesel_heater_fan_speed
+        state_not:
+        - unavailable
+        - unknown
+      name: Fan
+      needle: true
+      min: 0
+      max: 5000
+      grid_options:
+        columns: 6
+        rows: 3
+      segments:
+      - from: 0
+        color: '#3b8fe0'
+      - from: 1500
+        color: '#4fa45a'
+      - from: 3500
+        color: '#f0952a'
+    - type: custom:flamekeeper-history-card
+      hours: 12
+      state: sensor.diesel_heater_run_state
+      series:
+      - entity: sensor.diesel_heater_heat_exchanger_temperature
+        name: Heat exchanger
+        tone: burn_off
+      - entity: sensor.diesel_heater_room_temperature
+        name: Room
+        tone: cold
+      grid_options:
+        columns: full
+        rows: auto
+    - type: heading
+      heading: Automatic starts
+      icon: mdi:snowflake-thermometer
+    - type: tile
+      entity: switch.diesel_heater_frost_protection
+      name: Frost protection
+      grid_options:
+        columns: full
+      features_position: inline
+      features:
+      - type: toggle
+    - type: tile
+      entity: number.diesel_heater_frost_protection_temperature
+      name: Starts at
+      grid_options:
+        columns: 6
+    - type: tile
+      entity: button.diesel_heater_turn_frost_protection_and_timers_back_on
+      name: Turn back on
+      grid_options:
+        columns: 6
+      hide_state: true
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.diesel_heater_turn_frost_protection_and_timers_back_on
+    - type: markdown
+      text_only: true
+      content: Timers are set in the Flamekeeper app.
+- title: Details
+  path: details
+  icon: mdi:chart-line
+  type: sections
+  max_columns: 2
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Burner
+      icon: mdi:fire
+    - type: custom:flamekeeper-history-card
+      hours: 6
+      state: sensor.diesel_heater_run_state
+      series:
+      - entity: sensor.diesel_heater_fuel_pump_frequency
+        name: Fuel pump
+        tone: clean_burn
+      - entity: sensor.diesel_heater_fan_speed
+        name: Fan
+        tone: cold
+      grid_options:
+        columns: full
+        rows: auto
+    - type: entities
+      entities:
+      - entity: sensor.diesel_heater_power_demand
+      - entity: sensor.diesel_heater_fuel_rate
+      - entity: sensor.diesel_heater_fuel_used_this_run
+      - entity: sensor.diesel_heater_glow_plug_power
+      - entity: sensor.diesel_heater_glow_plug_voltage
+      - entity: sensor.diesel_heater_glow_plug_current
+      - entity: sensor.diesel_heater_fan_voltage
+      - entity: sensor.diesel_heater_fan_current
+      - entity: sensor.diesel_heater_pump_current
+      - entity: sensor.diesel_heater_intake_air_temperature
+      - entity: sensor.diesel_heater_altitude
+      - entity: sensor.diesel_heater_fault_reason
+    - type: heading
+      heading: Priming
+      heading_style: subtitle
+      icon: mdi:gas-station
+    - type: tile
+      entity: button.diesel_heater_prime_fuel_pump
+      name: Prime fuel pump
+      hide_state: true
+      grid_options:
+        columns: 6
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.diesel_heater_prime_fuel_pump
+        confirmation:
+          text: Prime the fuel pump? Use it only when you are at the heater.
+    - type: tile
+      entity: button.diesel_heater_stop_priming
+      name: Stop priming
+      hide_state: true
+      grid_options:
+        columns: 6
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.diesel_heater_stop_priming
+    - type: tile
+      entity: sensor.diesel_heater_priming_time_left
+      name: Priming time left
+      grid_options:
+        columns: full
+      visibility:
+      - condition: numeric_state
+        entity: sensor.diesel_heater_priming_time_left
+        above: 0
+    - type: heading
+      heading: Board
+      icon: mdi:chip
+    - type: entities
+      entities:
+      - entity: sensor.diesel_heater_controller_status
+      - entity: sensor.diesel_heater_board_temperature
+      - entity: sensor.diesel_heater_barometric_pressure
+      - entity: sensor.diesel_heater_wifi_signal
+      - entity: sensor.diesel_heater_relay
+      - entity: sensor.diesel_heater_bluetooth_devices
+      - entity: sensor.diesel_heater_uptime
+      - entity: sensor.diesel_heater_last_reset_reason
+  - type: grid
+    cards:
+    - type: heading
+      heading: Upkeep
+      icon: mdi:wrench-clock
+    - type: entities
+      entities:
+      - entity: sensor.diesel_heater_carbon_buildup
+      - entity: sensor.diesel_heater_burner_hours
+      - entity: sensor.diesel_heater_glow_plug_hours
+      - entity: sensor.diesel_heater_running_time
+      - entity: sensor.diesel_heater_fuel_used
+      - entity: sensor.diesel_heater_last_heater_fault
+      - entity: sensor.diesel_heater_heater_fault_log_entries
+    - type: tile
+      entity: button.diesel_heater_reset_carbon_buildup
+      name: Reset carbon buildup
+      hide_state: true
+      grid_options:
+        columns: full
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.diesel_heater_reset_carbon_buildup
+        confirmation:
+          text: Set the carbon buildup back to 0?
+    - type: tile
+      entity: button.diesel_heater_new_glow_plug_fitted
+      name: New glow plug fitted
+      hide_state: true
+      grid_options:
+        columns: full
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.diesel_heater_new_glow_plug_fitted
+        confirmation:
+          text: Forget the old glow plug's readings?
+    - type: tile
+      entity: button.diesel_heater_clear_heater_fault_log
+      name: Clear heater fault log
+      grid_options:
+        columns: full
+      hide_state: true
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.diesel_heater_clear_heater_fault_log
+        confirmation:
+          text: Clear the heater's fault log?
+    - type: heading
+      heading: AUX wires
+      heading_style: subtitle
+      icon: mdi:electric-switch
+    - type: entities
+      entities:
+      - entity: sensor.diesel_heater_aux1
+      - entity: sensor.diesel_heater_aux1_voltage
+      - entity: switch.diesel_heater_aux1_switch
+      - entity: sensor.diesel_heater_aux2
+      - entity: sensor.diesel_heater_aux2_voltage
+      - entity: switch.diesel_heater_aux2_switch
+    - type: heading
+      heading: Heater firmware
+      icon: mdi:progress-upload
+    - type: entities
+      entities:
+      - entity: sensor.diesel_heater_heater_firmware
+      - entity: sensor.diesel_heater_heater_firmware_update_status
+      - entity: sensor.diesel_heater_heater_firmware_update_progress
+    - type: tile
+      entity: button.diesel_heater_update_heater_firmware
+      name: Update heater firmware
+      grid_options:
+        columns: full
+      hide_state: true
+      tap_action:
+        action: perform-action
+        perform_action: button.press
+        target:
+          entity_id: button.diesel_heater_update_heater_firmware
+        confirmation:
+          text: Update the heater's firmware now? The heater must be off.
+- title: Settings
+  path: settings
+  icon: mdi:tune
+  type: sections
+  max_columns: 2
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Basic settings
+      icon: mdi:radiator
+    - type: entities
+      entities:
+      - entity: text.diesel_heater_heater_name
+      - entity: select.diesel_heater_heat_mode
+      - entity: number.diesel_heater_low_battery_cut_off
+    - type: heading
+      heading: Fuel mixture
+      icon: mdi:fire
+    - type: entities
+      entities:
+      - entity: number.diesel_heater_fuel_trim
+      - entity: number.diesel_heater_fan_trim
+      - entity: switch.diesel_heater_altitude_fuel_trim
+    - type: heading
+      heading: Maintenance
+      icon: mdi:wrench-clock
+    - type: entities
+      entities:
+      - entity: switch.diesel_heater_track_carbon_buildup
+      - entity: number.diesel_heater_full_after
+        name: Buildup full after
+      - entity: switch.diesel_heater_track_glow_plug_wear
+  - type: grid
+    cards:
+    - type: heading
+      heading: Thermostat
+      icon: mdi:thermostat
+    - type: entities
+      entities:
+      - entity: select.diesel_heater_room_temperature_source
+      - entity: text.diesel_heater_room_temperature_sensor
+        name: Home Assistant sensor
+      - entity: switch.diesel_heater_thermostat_cycling
+      - entity: number.diesel_heater_thermostat_max_power
+        name: Most power
+    - type: heading
+      heading: Fuel usage
+      icon: mdi:barrel
+    - type: entities
+      entities:
+      - entity: number.diesel_heater_tank_size
+      - entity: number.diesel_heater_low_fuel_alert_at
+      - entity: number.diesel_heater_stop_the_heater_at
+      - entity: button.diesel_heater_fuel_tank_filled
+    - type: heading
+      heading: Frost protection
+      icon: mdi:snowflake-thermometer
+    - type: entities
+      entities:
+      - entity: switch.diesel_heater_frost_protection
+      - entity: number.diesel_heater_frost_protection_temperature
+        name: Start at
+      - entity: button.diesel_heater_turn_frost_protection_and_timers_back_on
+        name: Turn back on
+- title: Advanced
+  path: advanced
+  icon: mdi:tune-vertical-variant
+  type: sections
+  max_columns: 2
+  sections:
+  - type: grid
+    cards:
+    - type: heading
+      heading: Thermostat
+      icon: mdi:thermostat
+    - type: entities
+      entities:
+      - entity: number.diesel_heater_thermostat_band
+        name: Band
+      - entity: number.diesel_heater_thermostat_catch_up_time
+        name: Catch-up time
+      - entity: number.diesel_heater_thermostat_min_power
+        name: Least power
+      - entity: number.diesel_heater_thermostat_ramp_up
+        name: Ramp up
+      - entity: number.diesel_heater_thermostat_ramp_down
+        name: Ramp down
+      - entity: number.diesel_heater_thermostat_stop_above_target
+        name: Stop above target
+      - entity: number.diesel_heater_thermostat_start_below_target
+        name: Start below target
+      - entity: number.diesel_heater_thermostat_min_run_time
+        name: Shortest run
+      - entity: number.diesel_heater_thermostat_min_off_time
+        name: Shortest time off
+      - entity: number.diesel_heater_thermostat_power_without_room_temperature
+        name: Power without a room temperature
+    - type: heading
+      heading: Other
+      icon: mdi:dots-horizontal
+    - type: entities
+      entities:
+      - entity: number.diesel_heater_flame_out_temperature
+    - type: heading
+      heading: Heater parameters
+      heading_style: subtitle
+      icon: mdi:playlist-edit
+    - type: entities
+      entities:
+      - entity: sensor.diesel_heater_settings_status
+      - entity: sensor.diesel_heater_setting_changes_pending
+      - entity: button.diesel_heater_save_settings_to_heater
+      - entity: button.diesel_heater_discard_setting_changes
+  - type: grid
+    cards:
+    - type: heading
+      heading: Fuel mixture
+      icon: mdi:fire
+    - type: entities
+      entities:
+      - entity: sensor.diesel_heater_altitude
+      - entity: number.diesel_heater_altitude_offset
+      - entity: number.diesel_heater_altitude_trim_minimum_elevation
+      - entity: number.diesel_heater_altitude_fuel_reduction_per_1000_m
+      - entity: number.diesel_heater_altitude_max_fuel_reduction
+      - entity: number.diesel_heater_altitude_smoothing_time
+      - entity: number.diesel_heater_altitude_trim_deadband
+    - type: heading
+      heading: Maintenance
+      icon: mdi:wrench-clock
+    - type: entities
+      entities:
+      - entity: number.diesel_heater_carbon_builds_below
+      - entity: number.diesel_heater_carbon_burns_off_above
+      - entity: number.diesel_heater_time_to_burn_off
+      - entity: number.diesel_heater_alert_when_off_by
+        name: Glow plug alert when off by

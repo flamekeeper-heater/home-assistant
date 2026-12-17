@@ -1,0 +1,74 @@
+# Settings: the ones a person sets once and then leaves, grouped as the Flamekeeper app's settings
+# pages are. Each applies as soon as it is changed.
+title: Settings
+path: settings
+icon: mdi:tune
+type: sections
+max_columns: 2
+sections:
+  # Two columns, each one section, so nothing leaves a gap beside a taller neighbour.
+  - type: grid
+    cards:
+      - type: heading
+        heading: Basic settings
+        icon: mdi:radiator
+      - type: entities
+        entities:
+          - entity: $heater_name
+          - entity: $heat_mode
+          - entity: $low_battery_cut_off
+
+      - type: heading
+        heading: Fuel mixture
+        icon: mdi:fire
+      - type: entities
+        entities:
+          - entity: $fuel_trim
+          - entity: $fan_trim
+          - entity: $altitude_fuel_trim
+
+      - type: heading
+        heading: Maintenance
+        icon: mdi:wrench-clock
+      - type: entities
+        entities:
+          - entity: $track_carbon_buildup
+          - entity: $full_after
+            name: Buildup full after
+          - entity: $track_glow_plug_wear
+
+  - type: grid
+    cards:
+      - type: heading
+        heading: Thermostat
+        icon: mdi:thermostat
+      - type: entities
+        entities:
+          - entity: $room_temperature_source
+          - entity: $room_temperature_sensor
+            name: Home Assistant sensor
+          - entity: $thermostat_cycling
+          - entity: $thermostat_max_power
+            name: Most power
+
+      - type: heading
+        heading: Fuel usage
+        icon: mdi:barrel
+      - type: entities
+        entities:
+          - entity: $tank_size
+          - entity: $low_fuel_alert_at
+          - entity: $stop_the_heater_at
+          - entity: $fuel_tank_filled
+
+      # With the schedule in the app; the timers themselves are not in Home Assistant.
+      - type: heading
+        heading: Frost protection
+        icon: mdi:snowflake-thermometer
+      - type: entities
+        entities:
+          - entity: $frost_protection
+          - entity: $frost_protection_temperature
+            name: Start at
+          - entity: $turn_frost_protection_and_timers_back_on
+            name: Turn back on
