@@ -17,10 +17,10 @@ const ZONES = [
 const FUEL = ["#ab830b", "#f2c230"];
 const STOP = ["#bf2a22", "#d9453c"];
 // The safety chip's own settings, at their defaults: Home Assistant has no entity for them. Cooldown
-// to (parameter 0x41, 50 °C) is the scale's start, Overheat derate (0x50, 245 °C) where the fuel is
-// turned down, Overheat stop (0x51, 255 °C) where the heater stops. The scale ends at the board's
+// to (parameter 0x41, 50 °C) is the scale's start, Overheat derate (0x50, 235 °C) where the fuel is
+// turned down, Overheat stop (0x51, 250 °C) where the heater stops. The scale ends at the board's
 // hardware overheat cut-out, about 270 °C.
-const COOLED = 50, DERATE = 245, OVERHEAT = 255, SCALE_END = 270;
+const COOLED = 50, DERATE = 235, OVERHEAT = 250, SCALE_END = 270;
 // The top of the cold zone: under it the heater does not burn well.
 const COLD_TOP = 100;
 // The clean burn shows green up to this at least, also with a lower "Carbon burns off above".

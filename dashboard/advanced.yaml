@@ -33,6 +33,7 @@ sections:
           - entity: $wired_sensor_temperature_offset
           - entity: $bluetooth_thermometer_offset
           - entity: $home_assistant_temperature_offset
+          - entity: $intake_air_temperature_offset
 
       - type: heading
         heading: Other

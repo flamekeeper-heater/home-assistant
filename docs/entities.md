@@ -15,7 +15,7 @@ Home Assistant puts the heater's name in front and builds the entity id from bot
 | Name | What it is |
 |---|---|
 | Heat mode | Heat at a fixed power level, or to a temperature. |
-| Room temperature source | The thermometer the thermostat goes by: the wired sensor, a Bluetooth thermometer or Home Assistant. Only this one is used: with no reading from it, the room temperature is unknown. |
+| Room temperature source | The thermometer the thermostat goes by: the wired sensor, a Bluetooth thermometer, Home Assistant or the intake air (not precise: the heater's own heat warms it). Only this one is used: with no reading from it, the room temperature is unknown. |
 
 ## Switches
 
@@ -49,6 +49,7 @@ Home Assistant puts the heater's name in front and builds the entity id from bot
 | Home Assistant temperature offset | Added to the room temperature from Home Assistant. |
 | Bluetooth thermometer offset | Added to the Bluetooth thermometer's readings. |
 | Wired sensor temperature offset | Added to the room temperature from the wired sensor. |
+| Intake air temperature offset | Added to the intake air temperature. |
 | Power | The power the heater runs at in power level mode, and the fan's in fan only. |
 | Fuel trim | Adds or removes fuel at every power level. Less if the exhaust smokes; more if the flame goes out. 0 after a restart. |
 | Fan trim | Adds or removes fan speed at every power level. More air burns cleaner; less is quieter. 0 after a restart. |
