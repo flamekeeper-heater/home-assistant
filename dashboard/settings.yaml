@@ -26,6 +26,11 @@ sections:
           - entity: $fuel_trim
           - entity: $fan_trim
           - entity: $altitude_fuel_trim
+      - type: markdown
+        text_only: true
+        content: >-
+          Heater size, pump and fan ranges and the check up are set in the Flamekeeper app; use its
+          tuning guide before changing the trims.
 
       - type: heading
         heading: Maintenance
@@ -34,7 +39,6 @@ sections:
         entities:
           - entity: $track_carbon_buildup
           - entity: $carbon_buildup_full_after
-            name: Buildup full after
           - entity: $track_glow_plug_wear
 
   - type: grid
@@ -46,10 +50,8 @@ sections:
         entities:
           - entity: $room_temperature_source
           - entity: $room_temperature_sensor
-            name: Home Assistant sensor
           - entity: $pause_when_warm
           - entity: $thermostat_max_power
-            name: Most power
 
       - type: heading
         heading: Fuel usage
@@ -69,10 +71,6 @@ sections:
         entities:
           - entity: $frost_protection
           - entity: $frost_protection_temperature
-            name: Start at
           - entity: $frost_protection_stop_above
-            name: Stop above
           - entity: $frost_protection_power
-            name: Power
           - entity: $turn_automatic_starts_back_on
-            name: Turn back on

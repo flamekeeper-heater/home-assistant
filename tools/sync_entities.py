@@ -4,19 +4,24 @@
 The dashboard never names an entity id: its views say `$fuel_left`, and entities.yaml says that
 key is the sensor the firmware calls "Fuel left". This tool reads the firmware's ESPHome files and
 
-    --write   rewrites entities.yaml (keys, domains and names from the firmware; `former` names
-              and notes already in the file are kept)
+    --write   rewrites entities.yaml: keys, domains and names from the firmware; with
+              `tuning=<the firmware's tuning.cpp>`, the note of each board setting from its help
+              text there; the other notes already in the file are kept
     --check   exits 1 if the firmware has an entity the file lacks, the file has one the firmware
-              dropped, or a view uses a key the file does not have; with `alerts=<the firmware's
-              automation.cpp>`, also if the alert notification blueprint's list of alerts, or its
-              list of sentences, is not the firmware's
+              dropped, or a view uses a key the file does not have; with
+              `alerts=<the firmware's automation.cpp>`, also if the alert notification blueprint's
+              list of alerts, or its list of sentences, is not the firmware's; with `tuning=`, also
+              if a board setting's note is not its help text; with `states=<the firmware's
+              components/flamekeeper folder>`, also if a state a page tests or a run state the cards
+              colour is not a word the firmware writes
 
-A renamed entity shows up as one added and one removed: move the old name to the new key's
-`former` list, so the dashboard still finds it on boards running the older firmware.
+A renamed entity shows up as one added and one removed: give the new key the old key's note.
 
     uv run --with pyyaml tools/sync_entities.py --check ../firmware/esp32/packages/flamekeeper.yaml \
-        rev_a2=../firmware/esp32/flamekeeper-rev-a2.yaml \
-        alerts=../firmware/esp32/components/flamekeeper/automation.cpp
+        ../firmware/esp32/flamekeeper-rev-a2.yaml \
+        alerts=../firmware/esp32/components/flamekeeper/automation.cpp \
+        tuning=../firmware/esp32/components/flamekeeper/tuning.cpp \
+        states=../firmware/esp32/components/flamekeeper
 """
 import re
 import sys
@@ -27,6 +32,7 @@ import yaml
 ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "entities.yaml"
 VIEWS = ROOT / "dashboard"
+CARDS = ROOT / "src/cards.js"
 
 # ESPHome platform -> Home Assistant domain.
 DOMAINS = {
@@ -34,6 +40,8 @@ DOMAINS = {
     "button": "button", "text": "text", "sensor": "sensor", "text_sensor": "sensor",
     "binary_sensor": "binary_sensor",
 }
+# States Home Assistant itself writes: the climate's modes, and an entity with no value.
+OWN_STATES = {"unavailable", "unknown", "off", "heat", "fan_only"}
 
 
 class Loader(yaml.SafeLoader):
@@ -65,18 +73,22 @@ def entities_in(path):
     return found
 
 
-def firmware(args):
-    """key -> {domain, name, boards?} from the shared package and the board files."""
+def firmware(paths):
+    """key -> {domain, name} from the shared package and the board file."""
     out = {}
-    for arg in args:
-        board, _, path = arg.rpartition("=")
+    for path in paths:
         for domain, name in entities_in(path):
             entry = out.setdefault(key_of(name), {"domain": domain, "name": name})
             if entry["domain"] != domain:
                 sys.exit(f"two entities share the key {key_of(name)}: give one a key by hand")
-            if board:
-                entry.setdefault("boards", []).append(board)
     return out
+
+
+def helps(source):
+    """name -> help text of every board setting in the firmware's tuning.cpp."""
+    text = Path(source).read_text()
+    found = re.findall(r'"([^"]+)",\s*G::\w+,\s*L::\w+\},\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\}', text)
+    return {name: "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', parts)) for name, parts in found}
 
 
 def keys_used():
@@ -85,6 +97,41 @@ def keys_used():
         for key in re.findall(r"\$\??([a-z0-9_]+)", view.read_text()):
             used.setdefault(key, view.name)
     return used
+
+
+def states_used():
+    """word -> where: every state a page's condition tests, and every run state the cards colour."""
+    used = {}
+
+    def walk(node, where):
+        if isinstance(node, dict):
+            if node.get("condition") == "state":
+                for field in ("state", "state_not"):
+                    words = node.get(field, [])
+                    for word in [words] if isinstance(words, str) else words:
+                        used.setdefault(word, where)
+            for value in node.values():
+                walk(value, where)
+        elif isinstance(node, list):
+            for value in node:
+                walk(value, where)
+
+    for view in sorted(VIEWS.glob("*.yaml")):
+        walk(yaml.safe_load(view.read_text()), view.name)
+    block = re.search(r"STATE_TONES = \{(.*?)\};", CARDS.read_text(), re.S)
+    for word in re.findall(r'(?:"([^"]+)"|(\w+)):\s*"\w+"', block.group(1)):
+        used.setdefault(word[0] or word[1], CARDS.name)
+    return {word: where for word, where in used.items() if word not in OWN_STATES}
+
+
+def state_problems(folder):
+    folder = Path(folder)
+    sources = [*folder.glob("*.cpp"), folder / "select.py"]
+    words = set()
+    for source in sources:
+        words.update(re.findall(r'"((?:[^"\\]|\\.)*)"', source.read_text()))
+    return [f"{where} tests the state \"{word}\", which the firmware never writes"
+            for word, where in states_used().items() if word not in words]
 
 
 def alert_problems(source):
@@ -103,24 +150,32 @@ def alert_problems(source):
 
 
 def main():
-    mode, *files = sys.argv[1:] or ["--help"]
-    alerts = [f.partition("=")[2] for f in files if f.startswith("alerts=")]
-    files = [f for f in files if not f.startswith("alerts=")]
+    mode, *args = sys.argv[1:] or ["--help"]
+    named = {}
+    files = []
+    for arg in args:
+        name, sep, value = arg.partition("=")
+        if sep and name in ("alerts", "tuning", "states"):
+            named[name] = value
+        else:
+            files.append(arg)
     if mode not in ("--write", "--check") or not files:
         sys.exit(__doc__)
     now = firmware(files)
     old = yaml.safe_load(MANIFEST.read_text()) if MANIFEST.exists() else {}
+    board_helps = helps(named["tuning"]) if "tuning" in named else {}
 
     if mode == "--write":
         for key, entry in now.items():
-            for kept in ("former", "note"):
-                if kept in old.get(key, {}):
-                    entry[kept] = old[key][kept]
+            if entry["name"] in board_helps:
+                entry["note"] = board_helps[entry["name"]]
+            elif "note" in old.get(key, {}):
+                entry["note"] = old[key]["note"]
         lines = [
             "# What the dashboard, the blueprints and the entity reference call each entity.",
             "# key: the firmware's name for it (Home Assistant keeps that name whatever the user",
-            "# renames). Written by tools/sync_entities.py from the firmware; `former` (names older",
-            "# firmware used) and `note` are kept by hand.",
+            "# renames). Written by tools/sync_entities.py from the firmware; the note of a board",
+            "# setting is its help text in the firmware, the other notes are kept by hand.",
             "",
         ]
         for key, entry in now.items():
@@ -137,8 +192,13 @@ def main():
     for key, view in keys_used().items():
         if key not in old:
             problems.append(f"{view} uses ${key}, which entities.yaml does not have")
-    for source in alerts:
-        problems += alert_problems(source)
+    for key, entry in old.items():
+        if entry["name"] in board_helps and entry.get("note") != board_helps[entry["name"]]:
+            problems.append(f"the note of {key} is not the firmware's help text: run --write")
+    if "alerts" in named:
+        problems += alert_problems(named["alerts"])
+    if "states" in named:
+        problems += state_problems(named["states"])
     if problems:
         sys.exit("\n".join(problems))
     print(f"in step: {len(old)} entities, {len(keys_used())} used by the views")

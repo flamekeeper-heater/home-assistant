@@ -4,7 +4,9 @@
 # `homeassistant: packages: !include_dir_named packages`). Replace `diesel_heater_` (from the name
 # a new board has, "Diesel heater") everywhere in it with what your heater's entity ids start with
 # (open one of its entities to see). Restart, and set "Flamekeeper fuel price" to what a litre
-# costs you. The README has the same steps for the Helpers page, with no file.
+# costs you: a gallon if the heater's "Fuel used" shows gallons, and then set the unit below to
+# "per gal". The README has the same steps for the Helpers page, with no file. For a second
+# heater, copy this file and add a suffix to every name in it.
 #
 # The cost of a run needs the heater's "Fuel used this run" sensor: update the heater's firmware
 # if it has none.
@@ -30,7 +32,8 @@ template:
       - name: Flamekeeper fuel cost today
         unique_id: flamekeeper_fuel_cost_today
         icon: mdi:cash
-        state_class: total
+        # Falls to 0 each day: a new cycle, not a loss.
+        state_class: total_increasing
         state: >-
           {{ (states('sensor.flamekeeper_fuel_used_today') | float * states('input_number.flamekeeper_fuel_price') | float) | round(2) }}
         availability: >-
@@ -38,7 +41,8 @@ template:
       - name: Flamekeeper fuel cost this run
         unique_id: flamekeeper_fuel_cost_this_run
         icon: mdi:cash
-        state_class: total
+        # Falls to 0 at each run: a new cycle, not a loss.
+        state_class: total_increasing
         state: >-
           {{ (states('sensor.diesel_heater_fuel_used_this_run') | float * states('input_number.flamekeeper_fuel_price') | float) | round(2) }}
         availability: >-

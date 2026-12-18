@@ -1,15 +1,18 @@
 blueprint:
   name: "Flamekeeper: alert notification"
   description: >-
-    Sends a notification to a phone when the heater raises an alert: low fuel, low battery, or any
-    other you pick. The notification says what happened and what to do. The board decides when (its
-    own "Low fuel alert at" and "Low battery cut-off" settings); this only tells you. An alert is
-    announced once, when it appears.
+    Sends a notification to one or more phones when the heater raises an alert, and when its board
+    has been unreachable for some minutes. The notification says what happened and what to do. By
+    default every alert is announced, as in the Flamekeeper app, but "No reading from the room
+    sensor". The board decides when (its own "Low fuel alert at" and "Low battery cut-off"
+    settings); this only tells you. An alert is announced once, when it appears. After the board or
+    Home Assistant comes back, the urgent alerts it still shows are announced again: a repeat is
+    better than a miss.
   domain: automation
   author: Flamekeeper
   source_url: https://github.com/flamekeeper-heater/home-assistant/blob/main/blueprints/automation/flamekeeper/alert_notification.yaml
   homeassistant:
-    min_version: "2024.10.0"
+    min_version: "2026.11.0"
   input:
     alerts_sensor:
       name: Alerts sensor
@@ -21,7 +24,21 @@ blueprint:
               integration: esphome
     alerts:
       name: Alerts to announce
-      default: [Fuel low, Fuel too low to run, Battery low]
+      default:
+        - Fuel low
+        - Fuel too low to run
+        - Burn problem
+        - Automatic starts off
+        - Clock not set
+        - Frost protection has no room temperature
+        - Battery low
+        - Glow plug wearing out
+        - Carbon buildup is high
+        - CO alarm
+        - CO sensor fault
+        - Glow plug may be the wrong type
+        - Fan-only or priming fault
+        - Safety chip update failed
       selector:
         select:
           multiple: true
@@ -42,12 +59,39 @@ blueprint:
             - Fan-only or priming fault
             - Safety chip update failed
     notify_device:
-      name: Phone to notify
-      description: A phone or tablet with the Home Assistant app.
+      name: Phones to notify
+      description: Phones or tablets with the Home Assistant app.
       selector:
         device:
+          multiple: true
           filter:
             - integration: mobile_app
+    co_critical:
+      name: CO alarm as a critical notification
+      description: >-
+        Sounds a CO alarm also when the phone is silenced or in a focus mode (on an iPhone, the Home
+        Assistant app must be allowed critical alerts).
+      default: true
+      selector:
+        boolean:
+    fault_reason_sensor:
+      name: Fault reason sensor
+      description: The heater's "Fault reason" sensor, to say why after a burn problem. Optional.
+      default: ""
+      selector:
+        entity:
+          filter:
+            - domain: sensor
+              integration: esphome
+    unreachable_minutes:
+      name: Tell me when the heater is unreachable for
+      description: >-
+        A notification when the board has not been reachable for this long (a power cut, Wi-Fi). A
+        run started from Home Assistant stops by itself after 15 minutes of it. 0 for no
+        notification.
+      default: 15
+      selector:
+        number: {min: 0, max: 240, step: 5, unit_of_measurement: min, mode: box}
     then:
       name: Then also do
       description: Anything else to do when an alert appears. Optional.
@@ -60,6 +104,12 @@ max_exceeded: silent
 
 variables:
   wanted: !input alerts
+  phones: !input notify_device
+  co_critical: !input co_critical
+  fault_reason_sensor: !input fault_reason_sensor
+  unreachable_minutes: !input unreachable_minutes
+  # Announced again when the board or Home Assistant comes back with them still raised.
+  urgent: [CO alarm, CO sensor fault, Burn problem, Battery low, Fuel too low to run]
   # What the phone shows for each alert: what happened, then what to do.
   sentences:
     Fuel low: "Fuel low. Refuel soon."
@@ -74,7 +124,7 @@ variables:
     Carbon buildup is high: "Carbon buildup is high: run the heater hot to burn it off."
     CO alarm: "CO alarm: the heater was stopped. Ventilate the space."
     CO sensor fault: "CO sensor fault: the heater runs without CO protection."
-    Glow plug may be the wrong type: "The glow plug may be the wrong type. Set Glow plug voltage to match your glow plug (12 V or 24 V), then tap New glow plug fitted in Maintenance."
+    Glow plug may be the wrong type: "Glow plug may be the wrong type: a 24 V plug on a 12 V supply, or a plug not checked since it was fitted. A cold start checks it."
     Fan-only or priming fault: "Fan only or priming stopped with a fault. Open the Flamekeeper app for the reason."
     Safety chip update failed: "Safety chip update failed. Open the Flamekeeper app to try again."
 
@@ -82,24 +132,40 @@ triggers:
   - trigger: state
     entity_id: !input alerts_sensor
     not_to: [unavailable, unknown]
-
-conditions:
-  # A restart or a reconnect is not a new alert.
-  - condition: template
-    value_template: "{{ trigger.from_state is not none and trigger.from_state.state not in ['unavailable', 'unknown'] }}"
+    id: alerts
+  - trigger: state
+    entity_id: !input alerts_sensor
+    to: unavailable
+    for: {minutes: !input unreachable_minutes}
+    id: unreachable
 
 actions:
   - variables:
-      before: "{{ trigger.from_state.state.split(', ') }}"
-      new: "{{ trigger.to_state.state.split(', ') | select('in', wanted) | reject('in', before) | list }}"
+      lost: "{{ trigger.id == 'unreachable' }}"
+      # After a reconnect or a restart: no earlier state to compare with, so the urgent ones present.
+      restored: "{{ not lost and (trigger.from_state is none or trigger.from_state.state in ['unavailable', 'unknown']) }}"
+      before: "{{ [] if lost or restored else trigger.from_state.state.split(', ') }}"
+      new: >-
+        {{ [] if lost else trigger.to_state.state.split(', ') | select('in', wanted) | reject('in', before)
+           | select('in', urgent if restored else wanted) | list }}
+      reason: >-
+        {{ states(fault_reason_sensor) if fault_reason_sensor and 'Burn problem' in new
+           and states(fault_reason_sensor) not in ['None', 'unknown', 'unavailable'] else '' }}
       heater: "{{ device_attr(trigger.entity_id, 'name_by_user') or device_attr(trigger.entity_id, 'name') or 'Heater' }}"
   - condition: template
+    value_template: "{{ (lost and unreachable_minutes > 0) or new | count > 0 }}"
+  - repeat:
+      for_each: "{{ [phones] if phones is string else phones }}"
+      sequence:
+        - action: "notify.mobile_app_{{ device_attr(repeat.item, 'name') | slugify }}"
+          data:
+            title: "{{ heater }}"
+            # One line per alert; a name with no sentence is sent as it is.
+            message: >-
+              {% if lost %}The heater's board has not been reachable for {{ unreachable_minutes }} minutes. Check its power and Wi-Fi.{% else %}{% for name in new %}{{ sentences.get(name, name) }}{{ ' Reason: ' ~ reason ~ '.' if name == 'Burn problem' and reason }}{{ '\n' if not loop.last }}{% endfor %}{% endif %}
+            data: >-
+              {{ {'push': {'sound': {'name': 'default', 'critical': 1, 'volume': 1.0}}, 'ttl': 0, 'priority': 'high', 'channel': 'alarm_stream'}
+                 if co_critical and 'CO alarm' in new else {} }}
+  - condition: template
     value_template: "{{ new | count > 0 }}"
-  - device_id: !input notify_device
-    domain: mobile_app
-    type: notify
-    title: "{{ heater }}"
-    # One line per alert; a name with no sentence is sent as it is.
-    message: >-
-      {% for name in new %}{{ sentences.get(name, name) }}{{ '\n' if not loop.last }}{% endfor %}
   - sequence: !input then

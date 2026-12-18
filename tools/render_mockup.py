@@ -81,7 +81,7 @@ def holds(cond):
         number = float(value) if value.replace(".", "", 1).lstrip("-").isdigit() else None
         return number is not None and number > cond.get("above", float("-inf")) and number < cond.get("below", float("inf"))
     if "state" in cond:
-        return value == cond["state"]
+        return value in (cond["state"] if isinstance(cond["state"], list) else [cond["state"]])
     excluded = cond["state_not"]
     return value not in (excluded if isinstance(excluded, list) else [excluded])
 
@@ -177,7 +177,8 @@ def gauge(card):
     at = lambda v: min(1, max(0, (v - low) / (high - low)))
     point = lambda f: f"{60 - 50 * math.cos(math.pi * f):.1f} {60 - 50 * math.sin(math.pi * f):.1f}"
     arcs = ""
-    segments = card.get("segments", [])
+    # With no segments Home Assistant fills the arc to the value in the accent colour.
+    segments = card.get("segments") or [{"from": low, "color": "var(--accent)"}, {"from": float(value), "color": "none"}]
     for i, seg in enumerate(segments):
         start = at(seg["from"])
         end = at(segments[i + 1]["from"]) if i + 1 < len(segments) else 1

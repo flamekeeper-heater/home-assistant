@@ -1,5 +1,5 @@
-# Advanced: the tuning the Flamekeeper app keeps in each settings page's Advanced section, under the
-# same page names, then the loose ones.
+# Advanced: the tuning the Flamekeeper app keeps in each settings page's Advanced section, grouped
+# by the same page names, then the loose ones. Each row shows the firmware's name, as the app does.
 title: Advanced
 path: advanced
 icon: mdi:tune-vertical-variant
@@ -15,25 +15,15 @@ sections:
       - type: entities
         entities:
           - entity: $thermostat_band
-            name: Band
           - entity: $thermostat_catch_up_time
-            name: Catch-up time
           - entity: $thermostat_min_power
-            name: Least power
           - entity: $thermostat_ramp_up_per_minute
-            name: Ramp up
           - entity: $thermostat_ramp_down_per_minute
-            name: Ramp down
           - entity: $thermostat_stop_above_target
-            name: Stop above target
           - entity: $thermostat_start_below_target
-            name: Start below target
           - entity: $thermostat_min_run_time
-            name: Shortest run
           - entity: $thermostat_min_off_time
-            name: Shortest time off
           - entity: $power_without_room_temperature
-            name: Power without a room temperature
 
       - type: heading
         heading: Room temperature
@@ -41,7 +31,6 @@ sections:
       - type: entities
         entities:
           - entity: $wired_sensor_temperature_offset
-            name: Wired sensor offset
           - entity: $bluetooth_thermometer_offset
           - entity: $home_assistant_temperature_offset
 
@@ -52,12 +41,23 @@ sections:
         entities:
           - entity: $low_flame_stop_temperature
           - entity: $pump_size
-      # Heater parameters set with the board's set_parameter action wait here until saved.
+      - type: markdown
+        text_only: true
+        content: >-
+          Heater size, pump and fan ranges and the check up are set in the Flamekeeper app; use its
+          tuning guide before changing the pump size.
+      # Heater parameters set with the board's set_parameter action wait here until saved: shown only
+      # while some wait.
       - type: heading
         heading: Heater parameters
         heading_style: subtitle
         icon: mdi:playlist-edit
+        visibility: &pending
+          - condition: numeric_state
+            entity: $setting_changes_pending
+            above: 0
       - type: entities
+        visibility: *pending
         entities:
           - entity: $settings_status
           - entity: $setting_changes_pending

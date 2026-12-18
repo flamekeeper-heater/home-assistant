@@ -1,0 +1,42 @@
+# HACS's own check, the tests, and the built files and entity names against the firmware's main.
+name: Checks
+
+on:
+  push:
+  pull_request:
+  schedule:
+    - cron: "0 6 * * 1"
+
+jobs:
+  hacs:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: hacs/action@main
+        with:
+          category: plugin
+
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: flamekeeper-heater/firmware
+          path: firmware
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: astral-sh/setup-uv@v6
+      - name: Built files
+        run: uv run --with pyyaml tools/build.py --check
+      - name: Strategy and cards
+        run: node --test tests/
+      - name: Alert blueprint
+        run: uv run --with jinja2,pyyaml python -m unittest discover -s tests
+      - name: Entity names
+        run: >-
+          uv run --with pyyaml tools/sync_entities.py --check
+          firmware/esp32/packages/flamekeeper.yaml firmware/esp32/flamekeeper-rev-a2.yaml
+          alerts=firmware/esp32/components/flamekeeper/automation.cpp
+          tuning=firmware/esp32/components/flamekeeper/tuning.cpp
+          states=firmware/esp32/components/flamekeeper

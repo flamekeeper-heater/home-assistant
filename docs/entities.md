@@ -21,55 +21,55 @@ Home Assistant puts the heater's name in front and builds the entity id from bot
 
 | Name | What it is |
 |---|---|
-| Pause when warm | In temperature mode, lets the heater stop once the room is warm enough and start again when it cools. |
-| Altitude fuel trim | Gives the heater less fuel as the altitude rises, so it burns clean in thin air. |
-| Frost protection | Starts the heater by itself when the room falls to the frost protection temperature. |
-| Track carbon buildup | Counts the carbon buildup from the heat exchanger's temperature, and alerts when it is full. |
-| Track glow plug wear | Alerts when the glow plug's resistance has drifted from what it was when the plug was new. |
-| AUX1 switch | AUX wire 1 as an output: on or off. Only on rev A2. |
-| AUX2 switch | AUX wire 2 as an output: on or off. Only on rev A2. |
+| Pause when warm | Lets the thermostat stop the heater when the room is warm enough, and start it again when the room cools. |
+| Altitude fuel trim | Takes fuel away as the altitude rises (from the heater's pressure sensor), so the heater burns clean in thin air. |
+| Frost protection | Starts the heater by itself when the room gets this cold, and stops it once the room is warmer again. |
+| Track carbon buildup | Counts carbon building up when the heater burns cool, and clearing when it burns hot. Off: no carbon buildup or alert. |
+| Track glow plug wear | Watches the glow plug's resistance at each start for wear. Off: no wear alert; the readings are still taken. |
+| AUX1 switch | AUX wire 1 as an output: on or off. |
+| AUX2 switch | AUX wire 2 as an output: on or off. |
 
 ## Numbers
 
 | Name | What it is |
 |---|---|
-| Pump size | Fuel per pump stroke, marked on the pump: 0.022 mL on most heaters. Every fuel figure scales with it. Set here, the pump rates stay as they are; the app can prorate them. |
-| Tank size | The fuel tank's size. 0 turns the fuel level off. |
-| Low fuel alert at | The fuel level that raises the low fuel alert. 0 for no alert. |
-| Stop the heater at | The fuel level at which the heater stops, so the tank never runs dry. 0 for never. |
-| Carbon builds below | Carbon builds up while the heat exchanger is cooler than this. |
-| Carbon burns off above | Carbon burns off while the heat exchanger is hotter than this. |
-| Glow plug wear alert at | How far the glow plug's resistance may drift before the alert. |
-| Carbon buildup full after | Hours of cool burning that take the carbon buildup to 100 %. |
-| Carbon clear time | Minutes of hot burning that clear a full carbon buildup. |
-| Low flame stop temperature | A heat exchanger this cool while heating means the flame is out, and the run stops. 0 turns this check off; the safety chip's own flame-out check stays on. |
-| Low battery cut-off | Under this supply voltage a start is refused and a run is stopped. 0 turns it off. |
+| Pump size | Fuel per pump stroke, marked on the pump: 0.022 mL on most heaters. Every fuel figure scales with it. |
+| Tank size | How much the fuel tank holds, to estimate the fuel left. The lowest setting turns the estimate off. |
+| Low fuel alert at | Alerts when the estimated fuel left falls to this. The lowest setting never alerts. |
+| Stop the heater at | At this much fuel left the heater stops and refuses starts, before the pump draws air. The lowest setting never stops. |
+| Carbon builds below | Burning with the heat exchanger cooler than this adds to the carbon buildup. |
+| Carbon burns off above | Burning with the heat exchanger hotter than this takes carbon off, faster the hotter it runs. |
+| Glow plug wear alert at | How far from its first readings the glow plug may drift, three starts in a row, before the alert. |
+| Carbon buildup full after | Hours of burning cold that take the carbon buildup to 100 %. |
+| Carbon clear time | Time above Carbon burns off above that clears a full carbon buildup. |
+| Low flame stop temperature | After a run passes it, a heat exchanger under it stops the heater; 0 is off. The safety chip's flame-out check stays on. |
+| Low battery cut-off | Below this the heater stops and will not start, to keep the battery able to restart it. The lowest setting is off. |
 | Frost protection temperature | The room temperature at which frost protection starts the heater. |
-| Frost protection stop above | Frost protection stops the heater once the room is this much above the frost protection temperature. |
-| Frost protection power | The fixed power a frost protection run burns at. |
+| Frost protection stop above | Frost protection stops the heater once the room is this much above its temperature. |
+| Frost protection power | The fixed power a frost protection run burns at, until the room reaches the stop temperature. |
 | Home Assistant temperature offset | Added to the room temperature from Home Assistant. |
 | Bluetooth thermometer offset | Added to the Bluetooth thermometer's readings. |
 | Wired sensor temperature offset | Added to the room temperature from the wired sensor. |
 | Power | The power the heater runs at in power level mode, and the fan's in fan only. |
-| Fuel trim | More or less fuel at every power level. Back to 0 when the board restarts. |
-| Fan trim | More or less fan speed at every power level. |
-| Thermostat band | How far under the target the room is when the thermostat asks for its most power. |
-| Thermostat catch-up time | While the room stays below the target, adds power little by little: the time to add as much again as the gap alone gives. Shorter catches up faster but may overshoot. 0 turns it off. |
-| Thermostat min power | The least power the thermostat asks for. |
-| Thermostat max power | The most power the thermostat asks for. Lower it for a quieter heater. |
-| Thermostat ramp up per minute | How fast the thermostat may raise the power. |
-| Thermostat ramp down per minute | How fast the thermostat may lower the power. |
-| Thermostat stop above target | With Pause when warm on, the heater stops when the room is this far above the target. |
-| Thermostat start below target | With Pause when warm on, the heater starts again when the room is this far below the target. |
-| Thermostat min run time | With Pause when warm on, the shortest run before the thermostat may stop the heater. |
-| Thermostat min off time | With Pause when warm on, the shortest time off before the thermostat may start the heater again. |
-| Power without room temperature | The power the heater runs at in temperature mode when no thermometer gives a room temperature. |
-| Altitude offset | Added to the altitude the board measures. |
-| Altitude fuel reduction per 1000 m | How much less fuel the heater gets for every 1000 m of altitude. |
-| Altitude max fuel reduction | The most the altitude fuel trim takes off. |
-| Altitude smoothing time | How slowly the altitude fuel trim follows a change of altitude. |
-| Altitude trim deadband | The altitude fuel trim changes only when it would move by more than this. |
-| Altitude trim minimum elevation | Below this altitude the altitude fuel trim takes no fuel away. |
+| Fuel trim | Adds or removes fuel at every power level, at once. Lower it if the exhaust smokes; raise it if the flame goes out. |
+| Fan trim | Adds or removes fan speed at every power level, at once. More air burns cleaner; less is quieter. |
+| Thermostat band | How far below the target the room must be for full power. Smaller reacts harder; larger is gentler. |
+| Thermostat catch-up time | Below target, adds as much power again as the gap gives in this time. Shorter catches up faster, may overshoot; 0: off. |
+| Thermostat min power | The least power the thermostat asks for. Higher keeps the heater cleaner; lower holds a mild room more evenly. |
+| Thermostat max power | The most power the heater runs at in temperature mode. Lower is quieter and uses less fuel, but warms slower. |
+| Thermostat ramp up per minute | How fast the thermostat may raise power, per minute. Slower is gentler on the heater; the lowest setting is no limit. |
+| Thermostat ramp down per minute | How fast the thermostat may lower power, per minute. Slower keeps it from hunting; the lowest setting is no limit. |
+| Thermostat stop above target | With Pause when warm on: the heater stops once the room is this much above the target. |
+| Thermostat start below target | With Pause when warm on: the heater starts again once the room is this much below the target. |
+| Thermostat min run time | With Pause when warm on: the heater runs at least this long before the thermostat may stop it, so it burns clean. |
+| Thermostat min off time | With Pause when warm on: the heater stays off at least this long before the thermostat may start it again. |
+| Power without room temperature | The power the heater runs at while no room temperature is known, for example when the sensor stops reporting. |
+| Altitude offset | Added to the altitude the heater's pressure sensor reads, to make it the real one. |
+| Altitude fuel reduction per 1000 m | Fuel taken away for every 1000 m above the altitude trim minimum elevation. |
+| Altitude max fuel reduction | The most fuel the altitude trim may take away. |
+| Altitude smoothing time | Averages the altitude over this long, so weather and gusts do not move the fuel. The lowest setting does not average. |
+| Altitude trim deadband | The trim changes only once the ideal trim is this far from it, so the fuel does not step back and forth. |
+| Altitude trim minimum elevation | The altitude the heater's mixture is set for. The altitude trim takes fuel away only above it, counted from it. |
 
 ## Buttons
 
@@ -142,14 +142,14 @@ Home Assistant puts the heater's name in front and builds the entity id from bot
 | Relay | The connection to the internet relay the apps use away from home. |
 | Last heater fault | The newest entry of the heater's fault log. |
 | Last reset reason | Why the board last restarted. |
-| Barometric pressure | The air pressure at the board. It gives the altitude for the altitude fuel trim. Only on rev A2. |
-| AUX1 voltage | The voltage on AUX wire 1 while it is an input. Only on rev A2. |
-| AUX2 voltage | The voltage on AUX wire 2 while it is an input. Only on rev A2. |
-| Board temperature | The temperature of the board at its thermistor. Only on rev A2. |
-| Fan current | The average current of the fan motor. Only on rev A2. |
-| Pump current | The average current of the fuel pump. Only on rev A2. |
-| AUX1 | What AUX wire 1 is set up as, and its state. Only on rev A2. |
-| AUX2 | What AUX wire 2 is set up as, and its state. Only on rev A2. |
+| Barometric pressure | The air pressure at the board. It gives the altitude for the altitude fuel trim. |
+| AUX1 voltage | The voltage on AUX wire 1 while it is an input. |
+| AUX2 voltage | The voltage on AUX wire 2 while it is an input. |
+| Board temperature | The temperature of the board at its thermistor. |
+| Fan current | The average current of the fan motor. |
+| Pump current | The average current of the fuel pump. |
+| AUX1 | What AUX wire 1 is set up as, and its state. |
+| AUX2 | What AUX wire 2 is set up as, and its state. |
 
 ## Actions
 

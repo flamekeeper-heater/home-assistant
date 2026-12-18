@@ -29,13 +29,8 @@ export function entityIds(registry, deviceId) {
   }
   const ids = {};
   for (const [key, entity] of Object.entries(ENTITIES)) {
-    for (const name of [entity.name, ...(entity.former || [])]) {
-      const id = byName.get(`${entity.domain}|${name}`);
-      if (id) {
-        ids[key] = id;
-        break;
-      }
-    }
+    const id = byName.get(`${entity.domain}|${entity.name}`);
+    if (id) ids[key] = id;
   }
   return ids;
 }
@@ -107,7 +102,13 @@ function note(text) {
   return { type: "markdown", text_only: true, content: text };
 }
 
-/** The dashboard for one device, from the full entity registry. */
+/** The heater this dashboard shows: the one picked in its settings, or the first. */
+export function pick(config, hass) {
+  const found = heaters(hass);
+  return found.find((d) => d.id === config.device_id) || found[0];
+}
+
+/** The dashboard for one device, from its entity registry entries. */
 export function dashboard(config, hass, registry) {
   const found = heaters(hass);
   if (!found.length) {
@@ -122,21 +123,26 @@ export function dashboard(config, hass, registry) {
       }],
     };
   }
-  const device = found.find((d) => d.id === config.device_id) || found[0];
+  const device = pick(config, hass);
   const ids = entityIds(registry, device.id);
   const views = VIEWS.map((v) => view(v, ids));
+  const page = (path) => views.find((v) => v.path === path);
+  /** A note at the top of a page, in its first section or in a new one when it has none. */
+  const tell = (path, text) => {
+    const { sections } = page(path);
+    if (!sections.length) sections.push({ type: "grid", cards: [] });
+    sections[0].cards.unshift(note(text));
+  };
 
-  if (found.length > 1 && !config.device_id) {
-    views[0].sections[0].cards.unshift(note(
-      `Showing **${nameOf(device)}**, the first of ${found.length} heaters. Pick one in this dashboard's settings.`,
-    ));
+  if (config.device_id && device.id !== config.device_id) {
+    tell("overview", `The heater picked in this dashboard's settings is gone; showing **${nameOf(device)}**. Pick one in this dashboard's settings.`);
+  } else if (found.length > 1 && !config.device_id) {
+    tell("overview", `Showing **${nameOf(device)}**, the first of ${found.length} heaters. Pick one in this dashboard's settings.`);
   }
-  // An entity every board has, missing here: the firmware and this dashboard are out of step.
-  const lost = Object.entries(ENTITIES)
-    .filter(([key, entity]) => !entity.boards && !ids[key])
-    .map(([, entity]) => entity.name);
+  // An entity the firmware has, missing here: the firmware and this dashboard are out of step.
+  const lost = Object.entries(ENTITIES).filter(([key]) => !ids[key]).map(([, entity]) => entity.name);
   if (lost.length) {
-    views[1].sections.push({ type: "grid", cards: [
+    page("details").sections.push({ type: "grid", cards: [
       { type: "heading", heading: "Not found on this heater", icon: "mdi:help-circle-outline" },
       note(`${lost.join(", ")}. Update the heater's firmware and this dashboard; a disabled entity is also left out.`),
     ] });
@@ -147,8 +153,11 @@ export function dashboard(config, hass, registry) {
 if (typeof customElements !== "undefined") {
   class FlamekeeperDashboardStrategy extends HTMLElement {
     static async generate(config, hass) {
-      const registry = await hass.callWS({ type: "config/entity_registry/list" });
-      return dashboard(config, hass, registry);
+      // Only this heater's entries: the full registry is a large message on a large install.
+      const device = pick(config, hass);
+      const ids = device ? Object.values(hass.entities || {}).filter((e) => e.device_id === device.id).map((e) => e.entity_id) : [];
+      const entries = ids.length ? await hass.callWS({ type: "config/entity_registry/get_entries", entity_ids: ids }) : {};
+      return dashboard(config, hass, Object.values(entries).filter(Boolean));
     }
 
     static getCreateSuggestions() {

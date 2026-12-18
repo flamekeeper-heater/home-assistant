@@ -3,12 +3,16 @@ blueprint:
   description: >-
     Starts the heater some minutes before a time of day, on the days you pick, so the room is warm
     by then. It starts the heater in the mode and at the target it was last left in, and only when
-    the heater is off. It can stop the heater again some time after, for the days nobody comes.
+    the heater is off. It can stop the heater again some time after, for the days nobody comes, and
+    tell you when the heater refuses to start. For a fixed time every day, the Flamekeeper app's
+    timers do the same in the board itself, with no Home Assistant and no network; a run this starts
+    stops after 15 minutes without Home Assistant. Use this one for what only Home Assistant knows,
+    such as who is home or a calendar.
   domain: automation
   author: Flamekeeper
   source_url: https://github.com/flamekeeper-heater/home-assistant/blob/main/blueprints/automation/flamekeeper/preheat_before_time.yaml
   homeassistant:
-    min_version: "2024.10.0"
+    min_version: "2026.11.0"
   input:
     heater:
       name: Heater
@@ -30,7 +34,9 @@ blueprint:
         number: {min: 5, max: 180, step: 5, unit_of_measurement: min, mode: slider}
     days:
       name: Days
-      description: The days it starts on.
+      description: >-
+        The days the heater starts on. With a start before midnight for a time after it, that is the
+        day before.
       default: [mon, tue, wed, thu, fri, sat, sun]
       selector:
         select:
@@ -52,6 +58,15 @@ blueprint:
       default: 120
       selector:
         number: {min: 0, max: 600, step: 10, unit_of_measurement: min, mode: box}
+    not_started:
+      name: If it does not start
+      description: >-
+        What to do when the heater has not started 2 minutes after the call, such as a notification:
+        the board refuses a start while setup is needed, with low fuel or battery, a fault, a hot
+        heater or a check up. Optional.
+      default: []
+      selector:
+        action:
 
 mode: single
 max_exceeded: silent
@@ -61,6 +76,7 @@ trigger_variables:
   minutes_ahead: !input minutes_ahead
 
 variables:
+  heater: !input heater
   minutes_ahead: !input minutes_ahead
   stop_after: !input stop_after
 
@@ -82,6 +98,15 @@ actions:
       entity_id: !input heater
     data:
       hvac_mode: heat
+  # A refused start leaves the heater off: the board turns the mode back.
+  - wait_template: "{{ state_attr(heater, 'hvac_action') == 'heating' }}"
+    timeout: {minutes: 2}
+  - if:
+      - condition: template
+        value_template: "{{ not wait.completed }}"
+    then:
+      - sequence: !input not_started
+      - stop: The heater did not start.
   # Turned off again only if nobody turned it off in between.
   - condition: template
     value_template: "{{ stop_after > 0 }}"

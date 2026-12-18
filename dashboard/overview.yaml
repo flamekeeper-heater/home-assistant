@@ -8,8 +8,6 @@ type: sections
 max_columns: 2
 badges:
   - type: entity
-    entity: $run_state
-  - type: entity
     entity: $room_temperature
   - type: entity
     entity: $fuel_left
@@ -22,9 +20,19 @@ sections:
       - type: heading
         heading: Heater
         icon: mdi:radiator
-        badges:
-          - type: entity
-            entity: $controller_status
+
+      # While the board is away: since when. A run started here stops after 15 minutes of it.
+      - type: tile
+        entity: $run_state
+        name: Heater board not reachable
+        icon: mdi:lan-disconnect
+        color: red
+        state_content: [last_changed]
+        grid_options: {columns: full}
+        visibility:
+          - condition: state
+            entity: $run_state
+            state: unavailable
 
       # Shown only when there is something to act on: not while the board is away.
       - type: tile
@@ -137,6 +145,13 @@ sections:
           - condition: state
             entity: $run_started_by
             state_not: ["Not running", unavailable, unknown]
+      - type: markdown
+        text_only: true
+        content: This run stops by itself if Home Assistant is away for 15 minutes.
+        visibility:
+          - condition: state
+            entity: $run_started_by
+            state: Home Assistant
       # A run started here stops when Home Assistant has been away this long: shown while it counts.
       - type: tile
         entity: $failsafe_time_left
@@ -197,7 +212,17 @@ sections:
         visibility:
           - condition: state
             entity: $co_sensor
-            state_not: ["Not fitted", unavailable, unknown]
+            state_not: ["Not fitted", "Alarm", "Sensor fault", "Too cold", unavailable, unknown]
+      # The same in red while the sensor raises a warning.
+      - type: tile
+        entity: $co_sensor
+        name: CO sensor
+        color: red
+        grid_options: {columns: 6}
+        visibility:
+          - condition: state
+            entity: $co_sensor
+            state: ["Alarm", "Sensor fault", "Too cold"]
 
   - type: grid
     cards:
@@ -217,8 +242,9 @@ sections:
         burns_off: $carbon_burns_off_above
         tracking: $track_carbon_buildup
         grid_options: {columns: full, rows: auto}
-      # Blue under the usual range, green in it, orange above: the app's bands.
-      # Left out while the board is away: a gauge shows a warning box then.
+      # On the board's whole range: the heater's own pump and fan ranges are safety chip settings
+      # Home Assistant has no entity for. Left out while the board is away: a gauge shows a warning
+      # box then.
       - type: gauge
         entity: $fuel_pump_rate
         visibility:
@@ -230,10 +256,6 @@ sections:
         min: 0
         max: 6
         grid_options: {columns: 6, rows: 3}
-        segments:
-          - {from: 0, color: "#3b8fe0"}
-          - {from: 1, color: "#4fa45a"}
-          - {from: 4, color: "#f0952a"}
       - type: gauge
         entity: $fan_speed
         visibility:
@@ -243,12 +265,8 @@ sections:
         name: Fan
         needle: true
         min: 0
-        max: 5000
+        max: 6000
         grid_options: {columns: 6, rows: 3}
-        segments:
-          - {from: 0, color: "#3b8fe0"}
-          - {from: 1500, color: "#4fa45a"}
-          - {from: 3500, color: "#f0952a"}
       # The last 12 hours, drawn by the dashboard: what the heater did, and the two temperatures,
       # each on its own scale.
       - type: custom:flamekeeper-history-card
