@@ -96,7 +96,7 @@ and so on), or the second copy replaces the first.
 | `src/cards.js` | The three cards the dashboard draws itself. |
 | `dist/`, `docs/entities.md` | Built from the above by `tools/build.py`. |
 | `tools/sync_entities.py` | Rewrites or checks `entities.yaml` against the firmware, with the notes of the board's settings; checks the alert blueprint's alerts and their sentences, and the states the pages and cards test. |
-| `tests/` | The strategy and the cards (`node --test tests/`), the alert blueprint's templates (Python). |
+| `tests/` | The strategy and the cards (`node --test tests/*.test.mjs`), the alert blueprint's templates (Python). |
 | `tools/render_mockup.py` | Draws the pages as static HTML (`design/mockups/`) from made-up readings. |
 
 With the [firmware](https://github.com/flamekeeper-heater/firmware) checked out beside this folder:
@@ -110,7 +110,7 @@ uv run --with pyyaml tools/build.py
 ```
 
 ```bash
-node --test tests/
+node --test tests/*.test.mjs
 ```
 
 ```bash

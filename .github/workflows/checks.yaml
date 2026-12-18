@@ -30,7 +30,7 @@ jobs:
       - name: Built files
         run: uv run --with pyyaml tools/build.py --check
       - name: Strategy and cards
-        run: node --test tests/
+        run: node --test tests/*.test.mjs
       - name: Alert blueprint
         run: uv run --with jinja2,pyyaml python -m unittest discover -s tests
       - name: Entity names

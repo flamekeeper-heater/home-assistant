@@ -1,4 +1,4 @@
-// The strategy against a made-up Home Assistant: node --test tests/
+// The strategy against a made-up Home Assistant: node --test tests/*.test.mjs
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
