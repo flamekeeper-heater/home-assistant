@@ -76,11 +76,11 @@ test("the heat exchanger and the fuel tank are the dashboard's own cards, with t
 });
 
 test("the heat exchanger's zones follow the settings, and fold away with tracking off", () => {
-  const on = exchangerZones({ flameOut: 100, buildsBelow: 160, burnsOff: 220, tracking: true });
-  assert.deepEqual(on.tops, [100, 160, 220, 245, 255, 270]);
-  assert.deepEqual([14, 120, 187, 230, 250, 300].map((c) => on.zoneAt(c).key),
+  const on = exchangerZones({ flameOut: 100, buildsBelow: 135, burnsOff: 200, tracking: true });
+  assert.deepEqual(on.tops, [100, 135, 220, 245, 255, 270]); // green to 220 C at least
+  assert.deepEqual([14, 120, 210, 230, 250, 300].map((c) => on.zoneAt(c).key),
     ["cold", "burning_cold", "clean_burn", "burn_off", "throttling", "overheat"]);
-  const off = exchangerZones({ flameOut: 0, buildsBelow: 160, burnsOff: 220, tracking: false });
+  const off = exchangerZones({ flameOut: 0, buildsBelow: 135, burnsOff: 200, tracking: false });
   assert.deepEqual(off.tops, [100, 100, 245, 245, 255, 270]);
   assert.equal(off.zoneAt(187).key, "clean_burn");
 });

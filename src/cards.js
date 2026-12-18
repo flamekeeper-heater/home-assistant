@@ -18,6 +18,8 @@ const STOP = ["#bf2a22", "#d9453c"];
 // Where the board has no setting in Home Assistant: the end of the cooldown, the throttle, the
 // overheat stop and the hardware cut-off (the scale's end), in °C.
 const COOLED = 70, THROTTLE = 245, OVERHEAT = 255, SCALE_END = 270;
+// The clean burn shows green up to this at least, also with a lower "Carbon burns off above".
+const CLEAN_TOP = 220;
 
 const STYLE = `
   :host { display: block; height: 100%; }
@@ -98,7 +100,7 @@ export function fuelRangeText(left, perHour) {
 export function exchangerZones({ flameOut, buildsBelow, burnsOff, tracking }) {
   const flame = flameOut || 100;
   let below = COOLED;
-  const tops = [flame, tracking ? buildsBelow ?? 160 : flame, tracking ? burnsOff ?? 220 : THROTTLE, THROTTLE, OVERHEAT, SCALE_END]
+  const tops = [flame, tracking ? buildsBelow ?? 135 : flame, tracking ? Math.max(burnsOff ?? 200, CLEAN_TOP) : THROTTLE, THROTTLE, OVERHEAT, SCALE_END]
     .map((c) => (below = Math.min(Math.max(c, below), SCALE_END)));
   const fraction = (c) => Math.min(1, Math.max(0, (c - COOLED) / (SCALE_END - COOLED)));
   const zoneAt = (c) => {
