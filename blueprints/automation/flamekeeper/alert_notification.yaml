@@ -29,7 +29,7 @@ blueprint:
             - Fuel low
             - Fuel too low to run
             - Burn problem
-            - Frost protection and timers off
+            - Automatic starts off
             - No reading from the room sensor
             - Clock not set
             - Frost protection has no room temperature
@@ -65,7 +65,7 @@ variables:
     Fuel low: "Fuel low. Refuel soon."
     Fuel too low to run: "Fuel too low to run: the heater stopped. Fill the tank, then tap Tank filled in the Flamekeeper app."
     Burn problem: "Burn problem: the heater stopped by itself or reported a fault."
-    Frost protection and timers off: "Frost protection and timers are off after a problem. Open the Flamekeeper app to turn them on."
+    Automatic starts off: "Automatic starts are off after a problem: frost protection and the timers wait. Open the Flamekeeper app to turn them on."
     No reading from the room sensor: "The room sensor (the wired sensor or the Bluetooth thermometer) has sent no reading for 10 minutes. Check the sensor."
     Clock not set: "Timers are paused because the heater lost the time, usually after a power cut. Open the Flamekeeper app to set it."
     Frost protection has no room temperature: "Frost protection cannot start the heater: there is no room temperature. Check the room temperature source in the Flamekeeper app."

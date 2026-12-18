@@ -16,7 +16,7 @@ sections:
         hours: 6
         state: $run_state
         series:
-          - {entity: $fuel_pump_frequency, name: Fuel pump, tone: clean_burn}
+          - {entity: $fuel_pump_rate, name: Fuel pump, tone: clean_burn}
           - {entity: $fan_speed, name: Fan, tone: cold}
         grid_options: {columns: full, rows: auto}
       - type: entities
@@ -24,7 +24,7 @@ sections:
           - entity: $power_demand
           - entity: $fuel_rate
           - entity: $fuel_used_this_run
-          - entity: $glow_plug_power
+          - entity: $glow_plug_power_measured
           - entity: $glow_plug_target_power
           - entity: $glow_plug_voltage
           - entity: $glow_plug_current
@@ -76,9 +76,9 @@ sections:
           - entity: $controller_status
           - entity: $board_temperature
           - entity: $barometric_pressure
-          - entity: $wifi_signal
+          - entity: $wi_fi_signal
           - entity: $relay
-          - entity: $bluetooth_devices
+          - entity: $paired_phones
           - entity: $uptime
           - entity: $last_reset_reason
 
@@ -92,7 +92,6 @@ sections:
           - entity: $carbon_buildup
           - entity: $burner_hours
           - entity: $glow_plug_hours
-          - entity: $running_time
           - entity: $fuel_used
           - entity: $last_heater_fault
           - entity: $heater_fault_log_entries
@@ -142,20 +141,20 @@ sections:
           - entity: $aux2_switch
 
       - type: heading
-        heading: Heater firmware
+        heading: Safety chip firmware
         icon: mdi:progress-upload
       - type: entities
         entities:
-          - entity: $heater_firmware
-          - entity: $heater_firmware_update_status
-          - entity: $heater_firmware_update_progress
+          - entity: $safety_chip_firmware
+          - entity: $safety_chip_update_status
+          - entity: $safety_chip_update_progress
       - type: tile
-        entity: $update_heater_firmware
-        name: Update heater firmware
+        entity: $update_safety_chip_firmware
+        name: Update safety chip firmware
         grid_options: {columns: full}
         hide_state: true
         tap_action:
           action: perform-action
           perform_action: button.press
-          target: {entity_id: $update_heater_firmware}
-          confirmation: {text: "Update the heater's firmware now? The heater must be off."}
+          target: {entity_id: $update_safety_chip_firmware}
+          confirmation: {text: "Update the safety chip's firmware now? The heater must be off."}

@@ -75,7 +75,7 @@ views:
         - unavailable
         - unknown
     - type: tile
-      entity: sensor.diesel_heater_error
+      entity: sensor.diesel_heater_fault
       name: Heater fault
       color: red
       state_content:
@@ -85,7 +85,7 @@ views:
         columns: 6
       visibility:
       - condition: state
-        entity: sensor.diesel_heater_error
+        entity: sensor.diesel_heater_fault
         state_not:
         - None
         - unavailable
@@ -105,7 +105,7 @@ views:
           text: Reset the heater's fault?
       visibility:
       - condition: state
-        entity: sensor.diesel_heater_error
+        entity: sensor.diesel_heater_fault
         state_not:
         - None
         - unavailable
@@ -263,7 +263,7 @@ views:
     - type: custom:flamekeeper-exchanger-card
       entity: sensor.diesel_heater_heat_exchanger_temperature
       carbon: sensor.diesel_heater_carbon_buildup
-      flame_out: number.diesel_heater_flame_out_temperature
+      flame_out: number.diesel_heater_low_flame_stop_temperature
       builds_below: number.diesel_heater_carbon_builds_below
       burns_off: number.diesel_heater_carbon_burns_off_above
       tracking: switch.diesel_heater_track_carbon_buildup
@@ -271,10 +271,10 @@ views:
         columns: full
         rows: auto
     - type: gauge
-      entity: sensor.diesel_heater_fuel_pump_frequency
+      entity: sensor.diesel_heater_fuel_pump_rate
       visibility:
       - condition: state
-        entity: sensor.diesel_heater_fuel_pump_frequency
+        entity: sensor.diesel_heater_fuel_pump_rate
         state_not:
         - unavailable
         - unknown
@@ -344,7 +344,7 @@ views:
       grid_options:
         columns: 6
     - type: tile
-      entity: button.diesel_heater_turn_frost_protection_and_timers_back_on
+      entity: button.diesel_heater_turn_automatic_starts_back_on
       name: Turn back on
       grid_options:
         columns: 6
@@ -353,7 +353,7 @@ views:
         action: perform-action
         perform_action: button.press
         target:
-          entity_id: button.diesel_heater_turn_frost_protection_and_timers_back_on
+          entity_id: button.diesel_heater_turn_automatic_starts_back_on
     - type: markdown
       text_only: true
       content: Timers are set in the Flamekeeper app.
@@ -372,7 +372,7 @@ views:
       hours: 6
       state: sensor.diesel_heater_run_state
       series:
-      - entity: sensor.diesel_heater_fuel_pump_frequency
+      - entity: sensor.diesel_heater_fuel_pump_rate
         name: Fuel pump
         tone: clean_burn
       - entity: sensor.diesel_heater_fan_speed
@@ -386,7 +386,7 @@ views:
       - entity: sensor.diesel_heater_power_demand
       - entity: sensor.diesel_heater_fuel_rate
       - entity: sensor.diesel_heater_fuel_used_this_run
-      - entity: sensor.diesel_heater_glow_plug_power
+      - entity: sensor.diesel_heater_glow_plug_power_measured
       - entity: sensor.diesel_heater_glow_plug_target_power
       - entity: sensor.diesel_heater_glow_plug_voltage
       - entity: sensor.diesel_heater_glow_plug_current
@@ -441,9 +441,9 @@ views:
       - entity: sensor.diesel_heater_controller_status
       - entity: sensor.diesel_heater_board_temperature
       - entity: sensor.diesel_heater_barometric_pressure
-      - entity: sensor.diesel_heater_wifi_signal
+      - entity: sensor.diesel_heater_wi_fi_signal
       - entity: sensor.diesel_heater_relay
-      - entity: sensor.diesel_heater_bluetooth_devices
+      - entity: sensor.diesel_heater_paired_phones
       - entity: sensor.diesel_heater_uptime
       - entity: sensor.diesel_heater_last_reset_reason
   - type: grid
@@ -456,7 +456,6 @@ views:
       - entity: sensor.diesel_heater_carbon_buildup
       - entity: sensor.diesel_heater_burner_hours
       - entity: sensor.diesel_heater_glow_plug_hours
-      - entity: sensor.diesel_heater_running_time
       - entity: sensor.diesel_heater_fuel_used
       - entity: sensor.diesel_heater_last_heater_fault
       - entity: sensor.diesel_heater_heater_fault_log_entries
@@ -512,16 +511,16 @@ views:
       - entity: sensor.diesel_heater_aux2_voltage
       - entity: switch.diesel_heater_aux2_switch
     - type: heading
-      heading: Heater firmware
+      heading: Safety chip firmware
       icon: mdi:progress-upload
     - type: entities
       entities:
-      - entity: sensor.diesel_heater_heater_firmware
-      - entity: sensor.diesel_heater_heater_firmware_update_status
-      - entity: sensor.diesel_heater_heater_firmware_update_progress
+      - entity: sensor.diesel_heater_safety_chip_firmware
+      - entity: sensor.diesel_heater_safety_chip_update_status
+      - entity: sensor.diesel_heater_safety_chip_update_progress
     - type: tile
-      entity: button.diesel_heater_update_heater_firmware
-      name: Update heater firmware
+      entity: button.diesel_heater_update_safety_chip_firmware
+      name: Update safety chip firmware
       grid_options:
         columns: full
       hide_state: true
@@ -529,9 +528,9 @@ views:
         action: perform-action
         perform_action: button.press
         target:
-          entity_id: button.diesel_heater_update_heater_firmware
+          entity_id: button.diesel_heater_update_safety_chip_firmware
         confirmation:
-          text: Update the heater's firmware now? The heater must be off.
+          text: Update the safety chip's firmware now? The heater must be off.
 - title: Settings
   path: settings
   icon: mdi:tune
@@ -562,7 +561,7 @@ views:
     - type: entities
       entities:
       - entity: switch.diesel_heater_track_carbon_buildup
-      - entity: number.diesel_heater_full_after
+      - entity: number.diesel_heater_carbon_buildup_full_after
         name: Buildup full after
       - entity: switch.diesel_heater_track_glow_plug_wear
   - type: grid
@@ -575,7 +574,7 @@ views:
       - entity: select.diesel_heater_room_temperature_source
       - entity: text.diesel_heater_room_temperature_sensor
         name: Home Assistant sensor
-      - entity: switch.diesel_heater_thermostat_cycling
+      - entity: switch.diesel_heater_pause_when_warm
       - entity: number.diesel_heater_thermostat_max_power
         name: Most power
     - type: heading
@@ -595,7 +594,11 @@ views:
       - entity: switch.diesel_heater_frost_protection
       - entity: number.diesel_heater_frost_protection_temperature
         name: Start at
-      - entity: button.diesel_heater_turn_frost_protection_and_timers_back_on
+      - entity: number.diesel_heater_frost_protection_stop_above
+        name: Stop above
+      - entity: number.diesel_heater_frost_protection_power
+        name: Power
+      - entity: button.diesel_heater_turn_automatic_starts_back_on
         name: Turn back on
 - title: Advanced
   path: advanced
@@ -616,9 +619,9 @@ views:
         name: Catch-up time
       - entity: number.diesel_heater_thermostat_min_power
         name: Least power
-      - entity: number.diesel_heater_thermostat_ramp_up
+      - entity: number.diesel_heater_thermostat_ramp_up_per_minute
         name: Ramp up
-      - entity: number.diesel_heater_thermostat_ramp_down
+      - entity: number.diesel_heater_thermostat_ramp_down_per_minute
         name: Ramp down
       - entity: number.diesel_heater_thermostat_stop_above_target
         name: Stop above target
@@ -628,14 +631,24 @@ views:
         name: Shortest run
       - entity: number.diesel_heater_thermostat_min_off_time
         name: Shortest time off
-      - entity: number.diesel_heater_thermostat_power_without_room_temperature
+      - entity: number.diesel_heater_power_without_room_temperature
         name: Power without a room temperature
+    - type: heading
+      heading: Room temperature
+      icon: mdi:home-thermometer
+    - type: entities
+      entities:
+      - entity: number.diesel_heater_wired_sensor_temperature_offset
+        name: Wired sensor offset
+      - entity: number.diesel_heater_bluetooth_thermometer_offset
+      - entity: number.diesel_heater_home_assistant_temperature_offset
     - type: heading
       heading: Other
       icon: mdi:dots-horizontal
     - type: entities
       entities:
-      - entity: number.diesel_heater_flame_out_temperature
+      - entity: number.diesel_heater_low_flame_stop_temperature
+      - entity: number.diesel_heater_pump_size
     - type: heading
       heading: Heater parameters
       heading_style: subtitle
@@ -667,6 +680,5 @@ views:
       entities:
       - entity: number.diesel_heater_carbon_builds_below
       - entity: number.diesel_heater_carbon_burns_off_above
-      - entity: number.diesel_heater_time_to_burn_off
-      - entity: number.diesel_heater_alert_when_off_by
-        name: Glow plug alert when off by
+      - entity: number.diesel_heater_carbon_clear_time
+      - entity: number.diesel_heater_glow_plug_wear_alert_at

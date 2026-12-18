@@ -59,14 +59,14 @@ sections:
             entity: $alerts
             state_not: ["None", unavailable, unknown]
       - type: tile
-        entity: $error
+        entity: $fault
         name: Heater fault
         color: red
         state_content: [state, last_changed]
         grid_options: {columns: 6}
         visibility:
           - condition: state
-            entity: $error
+            entity: $fault
             state_not: ["None", unavailable, unknown]
       - type: tile
         entity: $reset_heater_fault
@@ -80,7 +80,7 @@ sections:
           confirmation: {text: "Reset the heater's fault?"}
         visibility:
           - condition: state
-            entity: $error
+            entity: $fault
             state_not: ["None", unavailable, unknown]
 
       # The focus of the page: the thermostat, with the two things set most often under it.
@@ -212,7 +212,7 @@ sections:
       - type: custom:flamekeeper-exchanger-card
         entity: $heat_exchanger_temperature
         carbon: $carbon_buildup
-        flame_out: $flame_out_temperature
+        flame_out: $low_flame_stop_temperature
         builds_below: $carbon_builds_below
         burns_off: $carbon_burns_off_above
         tracking: $track_carbon_buildup
@@ -220,10 +220,10 @@ sections:
       # Blue under the usual range, green in it, orange above: the app's bands.
       # Left out while the board is away: a gauge shows a warning box then.
       - type: gauge
-        entity: $fuel_pump_frequency
+        entity: $fuel_pump_rate
         visibility:
           - condition: state
-            entity: $fuel_pump_frequency
+            entity: $fuel_pump_rate
             state_not: [unavailable, unknown]
         name: Fuel pump
         needle: true
@@ -274,14 +274,14 @@ sections:
         name: Starts at
         grid_options: {columns: 6}
       - type: tile
-        entity: $turn_frost_protection_and_timers_back_on
+        entity: $turn_automatic_starts_back_on
         name: Turn back on
         grid_options: {columns: 6}
         hide_state: true
         tap_action:
           action: perform-action
           perform_action: button.press
-          target: {entity_id: $turn_frost_protection_and_timers_back_on}
+          target: {entity_id: $turn_automatic_starts_back_on}
       - type: markdown
         text_only: true
         content: Timers are set in the Flamekeeper app.

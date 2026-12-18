@@ -33,7 +33,7 @@ sections:
       - type: entities
         entities:
           - entity: $track_carbon_buildup
-          - entity: $full_after
+          - entity: $carbon_buildup_full_after
             name: Buildup full after
           - entity: $track_glow_plug_wear
 
@@ -47,7 +47,7 @@ sections:
           - entity: $room_temperature_source
           - entity: $room_temperature_sensor
             name: Home Assistant sensor
-          - entity: $thermostat_cycling
+          - entity: $pause_when_warm
           - entity: $thermostat_max_power
             name: Most power
 
@@ -70,5 +70,9 @@ sections:
           - entity: $frost_protection
           - entity: $frost_protection_temperature
             name: Start at
-          - entity: $turn_frost_protection_and_timers_back_on
+          - entity: $frost_protection_stop_above
+            name: Stop above
+          - entity: $frost_protection_power
+            name: Power
+          - entity: $turn_automatic_starts_back_on
             name: Turn back on

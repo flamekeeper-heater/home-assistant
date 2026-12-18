@@ -55,9 +55,11 @@ def reference(entities):
             out.append(f"| {e['name']} | {e.get('note', '')}{only} |")
         out.append("")
     out += [
-        "## Action", "",
+        "## Actions", "",
         "`esphome.<device name>_set_parameter` with `parameter` (the id) and `value` sets one heater",
         "parameter. A change to the heater's own parameters waits for **Save settings to heater**.", "",
+        "`esphome.<device name>_set_fuel_level` with `percent` (0-100) sets the fuel in the tank, as the",
+        "app's **Set fuel level**. **Fuel tank filled** is the same at 100 %.", "",
     ]
     return "\n".join(out)
 

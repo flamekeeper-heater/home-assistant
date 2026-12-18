@@ -20,9 +20,9 @@ sections:
             name: Catch-up time
           - entity: $thermostat_min_power
             name: Least power
-          - entity: $thermostat_ramp_up
+          - entity: $thermostat_ramp_up_per_minute
             name: Ramp up
-          - entity: $thermostat_ramp_down
+          - entity: $thermostat_ramp_down_per_minute
             name: Ramp down
           - entity: $thermostat_stop_above_target
             name: Stop above target
@@ -32,15 +32,26 @@ sections:
             name: Shortest run
           - entity: $thermostat_min_off_time
             name: Shortest time off
-          - entity: $thermostat_power_without_room_temperature
+          - entity: $power_without_room_temperature
             name: Power without a room temperature
+
+      - type: heading
+        heading: Room temperature
+        icon: mdi:home-thermometer
+      - type: entities
+        entities:
+          - entity: $wired_sensor_temperature_offset
+            name: Wired sensor offset
+          - entity: $bluetooth_thermometer_offset
+          - entity: $home_assistant_temperature_offset
 
       - type: heading
         heading: Other
         icon: mdi:dots-horizontal
       - type: entities
         entities:
-          - entity: $flame_out_temperature
+          - entity: $low_flame_stop_temperature
+          - entity: $pump_size
       # Heater parameters set with the board's set_parameter action wait here until saved.
       - type: heading
         heading: Heater parameters
@@ -75,6 +86,5 @@ sections:
         entities:
           - entity: $carbon_builds_below
           - entity: $carbon_burns_off_above
-          - entity: $time_to_burn_off
-          - entity: $alert_when_off_by
-            name: Glow plug alert when off by
+          - entity: $carbon_clear_time
+          - entity: $glow_plug_wear_alert_at
