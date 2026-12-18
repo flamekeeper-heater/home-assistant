@@ -124,7 +124,7 @@ variables:
     Carbon buildup is high: "Carbon buildup is high: run the heater hot to burn it off."
     CO alarm: "CO alarm: the heater was stopped. Ventilate the space."
     CO sensor fault: "CO sensor fault: the heater runs without CO protection."
-    Glow plug may be the wrong type: "Glow plug may be the wrong type: a 24 V plug on a 12 V supply, or a plug not checked since it was fitted. A cold start checks it."
+    Glow plug may be the wrong type: "Glow plug may be the wrong type: a 24 V plug on a 12 V supply, or a plug not checked since it was installed. A cold start checks it."
     Fault with the burner off: "Fan only, priming or the check up stopped with a fault. Open the Flamekeeper app for the reason."
     Safety chip update failed: "Safety chip update failed. Open the Flamekeeper app to try again."
 

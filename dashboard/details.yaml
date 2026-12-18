@@ -105,14 +105,14 @@ sections:
           target: {entity_id: $reset_carbon_buildup}
           confirmation: {text: "Set the carbon buildup back to 0?"}
       - type: tile
-        entity: $new_glow_plug_fitted
-        name: New glow plug fitted
+        entity: $new_glow_plug_installed
+        name: New glow plug installed
         hide_state: true
         grid_options: {columns: full}
         tap_action:
           action: perform-action
           perform_action: button.press
-          target: {entity_id: $new_glow_plug_fitted}
+          target: {entity_id: $new_glow_plug_installed}
           confirmation: {text: "Forget the old glow plug's readings?"}
       - type: tile
         entity: $clear_heater_fault_log

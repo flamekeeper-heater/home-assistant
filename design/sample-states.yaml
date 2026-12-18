@@ -63,7 +63,6 @@ carbon_buildup_full_after: ["50", "h"]
 track_glow_plug_wear: "on"
 fuel_trim: ["0", "%"]
 fan_trim: ["0", "%"]
-low_flame_stop_temperature: ["100", "°C"]
 carbon_builds_below: ["160", "°C"]
 carbon_burns_off_above: ["220", "°C"]
 carbon_clear_time: ["20", "min"]

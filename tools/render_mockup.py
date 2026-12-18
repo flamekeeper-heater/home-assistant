@@ -35,7 +35,7 @@ ICON_FOR = {
     "clear_alerts": "bell-off-outline", "reset_heater_fault": "restart",
     "turn_automatic_starts_back_on": "shield-refresh-outline", "prime_fuel_pump": "gas-station",
     "stop_priming": "stop-circle-outline", "reset_carbon_buildup": "smoke", "fan_speed": "fan",
-    "new_glow_plug_fitted": "lightbulb-on-outline", "clear_heater_fault_log": "delete-sweep-outline",
+    "new_glow_plug_installed": "lightbulb-on-outline", "clear_heater_fault_log": "delete-sweep-outline",
     "update_safety_chip_firmware": "chip", "fuel_pump_rate": "pump", "wi_fi_signal": "wifi",
     "tank_size": "barrel", "low_battery_cut_off": "car-battery", "altitude": "image-filter-hdr",
     "save_settings_to_heater": "content-save", "discard_setting_changes": "undo",

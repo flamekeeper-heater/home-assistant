@@ -88,11 +88,11 @@ test("the heat exchanger and the fuel tank are the dashboard's own cards, with t
 });
 
 test("the heat exchanger's zones follow the settings, and fold away with tracking off", () => {
-  const on = exchangerZones({ flameOut: 100, buildsBelow: 135, burnsOff: 200, tracking: true });
+  const on = exchangerZones({ buildsBelow: 135, burnsOff: 200, tracking: true });
   assert.deepEqual(on.tops, [100, 135, 220, 245, 255, 270]); // green to 220 C at least
   assert.deepEqual([14, 120, 210, 230, 250, 300].map((c) => on.zoneAt(c).key),
     ["cold", "burning_cold", "clean_burn", "burn_off", "turning_down", "overheat"]);
-  const off = exchangerZones({ flameOut: 0, buildsBelow: 135, burnsOff: 200, tracking: false });
+  const off = exchangerZones({ buildsBelow: 135, burnsOff: 200, tracking: false });
   assert.deepEqual(off.tops, [100, 100, 245, 245, 255, 270]);
   assert.equal(off.zoneAt(187).key, "clean_burn");
 });
@@ -104,10 +104,10 @@ const withStates = (states, { dark = false } = {}) => ({
   locale: { language: "en", number_format: "language" },
 });
 const exchanger = {
-  entity: "sensor.x", carbon: "sensor.carbon", flame_out: "number.flame", builds_below: "number.builds",
+  entity: "sensor.x", carbon: "sensor.carbon", builds_below: "number.builds",
   burns_off: "number.burns", tracking: "switch.track",
 };
-const settingsC = { "number.flame": [100, "°C"], "number.builds": [135, "°C"], "number.burns": [200, "°C"], "switch.track": ["on"] };
+const settingsC = { "number.builds": [135, "°C"], "number.burns": [200, "°C"], "switch.track": ["on"] };
 
 test("the heat exchanger card reads °F against settings in °C", () => {
   const m = exchangerModel(withStates({ ...settingsC, "sensor.x": [400, "°F"], "sensor.carbon": [0, "%"] }), exchanger);

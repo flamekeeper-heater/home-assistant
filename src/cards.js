@@ -21,6 +21,8 @@ const STOP = ["#bf2a22", "#d9453c"];
 // turned down, Overheat stop (0x51, 255 °C) where the heater stops. The scale ends at the board's
 // hardware overheat cut-out, about 270 °C.
 const COOLED = 50, DERATE = 245, OVERHEAT = 255, SCALE_END = 270;
+// The top of the cold zone: under it the heater does not burn well.
+const COLD_TOP = 100;
 // The clean burn shows green up to this at least, also with a lower "Carbon burns off above".
 const CLEAN_TOP = 220;
 // An inner tick nearer than this share of the bar to its neighbour is left out, so no two overlap.
@@ -131,10 +133,9 @@ export function fuelRangeText(left, perHour) {
 }
 
 /** The zones' tops in °C from the board's settings, each at or above the one before it. */
-export function exchangerZones({ flameOut, buildsBelow, burnsOff, tracking }) {
-  const flame = flameOut || 100;
+export function exchangerZones({ buildsBelow, burnsOff, tracking }) {
   let below = COOLED;
-  const tops = [flame, tracking ? buildsBelow ?? 135 : flame, tracking ? Math.max(burnsOff ?? 200, CLEAN_TOP) : DERATE, DERATE, OVERHEAT, SCALE_END]
+  const tops = [COLD_TOP, tracking ? buildsBelow ?? 135 : COLD_TOP, tracking ? Math.max(burnsOff ?? 200, CLEAN_TOP) : DERATE, DERATE, OVERHEAT, SCALE_END]
     .map((c) => (below = Math.min(Math.max(c, below), SCALE_END)));
   const fraction = (c) => Math.min(1, Math.max(0, (c - COOLED) / (SCALE_END - COOLED)));
   const zoneAt = (c) => {
@@ -166,7 +167,7 @@ export function exchangerModel(hass, config) {
   };
   const tracking = !config.tracking || !hass.states[config.tracking] || hass.states[config.tracking].state !== "off";
   const burnsOffC = setting(config.burns_off);
-  const zones = exchangerZones({ flameOut: setting(config.flame_out), buildsBelow: setting(config.builds_below), burnsOff: burnsOffC, tracking });
+  const zones = exchangerZones({ buildsBelow: setting(config.builds_below), burnsOff: burnsOffC, tracking });
   const zone = valueC === null ? null : zones.zoneAt(valueC);
   let from = COOLED;
   const bands = zones.tops.map((top, i) => {
@@ -318,7 +319,7 @@ const frame = (model, body, off) => `<ha-card role="button" tabindex="0" aria-la
 
 class FlamekeeperExchangerCard extends FlamekeeperCard {
   watched(config) {
-    return [config.entity, config.carbon, config.flame_out, config.builds_below, config.burns_off, config.tracking];
+    return [config.entity, config.carbon, config.builds_below, config.burns_off, config.tracking];
   }
 
   draw(hass, config) {

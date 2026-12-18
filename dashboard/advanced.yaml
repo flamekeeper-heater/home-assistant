@@ -39,7 +39,6 @@ sections:
         icon: mdi:dots-horizontal
       - type: entities
         entities:
-          - entity: $low_flame_stop_temperature
           - entity: $pump_size
       - type: markdown
         text_only: true

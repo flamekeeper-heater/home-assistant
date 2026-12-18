@@ -42,7 +42,6 @@ Home Assistant puts the heater's name in front and builds the entity id from bot
 | Glow plug wear alert at | How far from its first readings the glow plug may drift, three starts in a row, before the alert. |
 | Carbon buildup full after | Hours of burning cold that take the carbon buildup to 100 %. |
 | Carbon clear time | Time above Carbon burns off above that clears a full carbon buildup. |
-| Low flame stop temperature | After a run passes it, a heat exchanger under it stops the heater; 0 is off. The safety chip's flame-out check stays on. |
 | Low battery cut-off | Below this the heater stops and will not start, to keep the battery able to restart it. The lowest setting is off. |
 | Frost protection temperature | The room temperature at which frost protection starts the heater. |
 | Frost protection stop above | Frost protection stops the heater once the room is this much above its temperature. |
@@ -85,7 +84,7 @@ Home Assistant puts the heater's name in front and builds the entity id from bot
 | Turn automatic starts back on | Turns the automatic starts (frost protection and the timers) back on after a problem turned them off. |
 | Clear alerts | Clears the alerts that are not about something still wrong. |
 | Reset carbon buildup | Sets the carbon buildup back to 0, for a heater cleaned by hand. |
-| New glow plug fitted | Forgets the old glow plug's readings and starts over with the new one. |
+| New glow plug installed | Forgets the old glow plug's readings and starts over with the new one. |
 | Clear heater fault log | Empties the heater's fault log. |
 
 ## Text
@@ -131,8 +130,8 @@ Home Assistant puts the heater's name in front and builds the entity id from bot
 | Setup | "Set up", or what is still to be set before the heater may start. |
 | Fault | The heater's fault, or "None". |
 | Fault reason | Why the last run stopped by itself, or "None". |
-| CO sensor | The carbon monoxide sensor's state; "Not fitted" on a board without one. |
-| Run started by | What started this heat run (Home Assistant, Phone, Timer, Frost protection, A wired input, and so on); "Not running" with no heat run (off, fan only, priming). |
+| CO sensor | The carbon monoxide sensor's state; "Not installed" on a board without one. |
+| Run started by | What started this heat run (Home Assistant, Phone, Timer, Frost protection, A wired input, and so on); "Check up", "Fan only" or "Priming" for a run with no heat; "Not running" when off. |
 | Alerts | The alerts raised, as a list ("Fuel low", "Battery low", and so on), or "None". The alert notification blueprint watches this. |
 | Safety chip firmware | The firmware version of the board's safety chip. |
 | Settings status | Whether the heater's parameters have been read and saved. |

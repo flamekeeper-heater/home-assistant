@@ -20,7 +20,6 @@ carbon_burns_off_above: {domain: number, name: Carbon burns off above, note: 'Bu
 glow_plug_wear_alert_at: {domain: number, name: Glow plug wear alert at, note: 'How far from its first readings the glow plug may drift, three starts in a row, before the alert.'}
 carbon_buildup_full_after: {domain: number, name: Carbon buildup full after, note: Hours of burning cold that take the carbon buildup to 100 %.}
 carbon_clear_time: {domain: number, name: Carbon clear time, note: Time above Carbon burns off above that clears a full carbon buildup.}
-low_flame_stop_temperature: {domain: number, name: Low flame stop temperature, note: 'After a run passes it, a heat exchanger under it stops the heater; 0 is off. The safety chip''s flame-out check stays on.'}
 low_battery_cut_off: {domain: number, name: Low battery cut-off, note: 'Below this the heater stops and will not start, to keep the battery able to restart it. The lowest setting is off.'}
 frost_protection_temperature: {domain: number, name: Frost protection temperature, note: The room temperature at which frost protection starts the heater.}
 frost_protection_stop_above: {domain: number, name: Frost protection stop above, note: Frost protection stops the heater once the room is this much above its temperature.}
@@ -58,7 +57,7 @@ fuel_tank_filled: {domain: button, name: Fuel tank filled, note: Sets the fuel l
 turn_automatic_starts_back_on: {domain: button, name: Turn automatic starts back on, note: Turns the automatic starts (frost protection and the timers) back on after a problem turned them off.}
 clear_alerts: {domain: button, name: Clear alerts, note: Clears the alerts that are not about something still wrong.}
 reset_carbon_buildup: {domain: button, name: Reset carbon buildup, note: 'Sets the carbon buildup back to 0, for a heater cleaned by hand.'}
-new_glow_plug_fitted: {domain: button, name: New glow plug fitted, note: Forgets the old glow plug's readings and starts over with the new one.}
+new_glow_plug_installed: {domain: button, name: New glow plug installed, note: Forgets the old glow plug's readings and starts over with the new one.}
 clear_heater_fault_log: {domain: button, name: Clear heater fault log, note: Empties the heater's fault log.}
 heater_name: {domain: text, name: Heater name, note: The heater's name in the apps and over Bluetooth. Empty puts the default back.}
 room_temperature_sensor: {domain: text, name: Room temperature sensor, note: 'The Home Assistant sensor the room temperature comes from, such as sensor.bedroom_temperature. Empty for none.'}
@@ -94,8 +93,8 @@ controller_status: {domain: sensor, name: Controller status, note: 'What the boa
 setup: {domain: sensor, name: Setup, note: '"Set up", or what is still to be set before the heater may start.'}
 fault: {domain: sensor, name: Fault, note: 'The heater''s fault, or "None".'}
 fault_reason: {domain: sensor, name: Fault reason, note: 'Why the last run stopped by itself, or "None".'}
-co_sensor: {domain: sensor, name: CO sensor, note: The carbon monoxide sensor's state; "Not fitted" on a board without one.}
-run_started_by: {domain: sensor, name: Run started by, note: 'What started this heat run (Home Assistant, Phone, Timer, Frost protection, A wired input, and so on); "Not running" with no heat run (off, fan only, priming).'}
+co_sensor: {domain: sensor, name: CO sensor, note: The carbon monoxide sensor's state; "Not installed" on a board without one.}
+run_started_by: {domain: sensor, name: Run started by, note: 'What started this heat run (Home Assistant, Phone, Timer, Frost protection, A wired input, and so on); "Check up", "Fan only" or "Priming" for a run with no heat; "Not running" when off.'}
 alerts: {domain: sensor, name: Alerts, note: 'The alerts raised, as a list ("Fuel low", "Battery low", and so on), or "None". The alert notification blueprint watches this.'}
 safety_chip_firmware: {domain: sensor, name: Safety chip firmware, note: The firmware version of the board's safety chip.}
 settings_status: {domain: sensor, name: Settings status, note: Whether the heater's parameters have been read and saved.}

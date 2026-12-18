@@ -192,7 +192,7 @@ sections:
         visibility:
           - condition: state
             entity: $co_sensor
-            state_not: ["Not fitted", unavailable, unknown]
+            state_not: ["Not installed", unavailable, unknown]
       - type: tile
         entity: $co_sensor
         name: CO sensor
@@ -200,7 +200,7 @@ sections:
         visibility:
           - condition: state
             entity: $co_sensor
-            state_not: ["Not fitted", "Alarm", "Sensor fault", "Too cold", unavailable, unknown]
+            state_not: ["Not installed", "Alarm", "Sensor fault", "Too cold", unavailable, unknown]
       # The same in red while the sensor raises a warning.
       - type: tile
         entity: $co_sensor
@@ -225,7 +225,6 @@ sections:
       - type: custom:flamekeeper-exchanger-card
         entity: $heat_exchanger_temperature
         carbon: $carbon_buildup
-        flame_out: $low_flame_stop_temperature
         builds_below: $carbon_builds_below
         burns_off: $carbon_burns_off_above
         tracking: $track_carbon_buildup
