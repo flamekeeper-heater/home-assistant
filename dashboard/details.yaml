@@ -31,7 +31,6 @@ sections:
           - entity: $fan_voltage
           - entity: $fan_current
           - entity: $pump_current
-          - entity: $intake_air_temperature
           - entity: $altitude
           - entity: $fault_reason
 

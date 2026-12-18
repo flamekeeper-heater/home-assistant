@@ -102,7 +102,7 @@ and so on), or the second copy replaces the first.
 With the [firmware](https://github.com/flamekeeper-heater/firmware) checked out beside this folder:
 
 ```bash
-uv run --with pyyaml tools/sync_entities.py --check ../firmware/esp32/packages/flamekeeper.yaml ../firmware/esp32/flamekeeper-rev-a2.yaml alerts=../firmware/esp32/components/flamekeeper/automation.cpp tuning=../firmware/esp32/components/flamekeeper/tuning.cpp states=../firmware/esp32/components/flamekeeper
+uv run --with pyyaml tools/sync_entities.py --check ../firmware/esp32/packages/flamekeeper.yaml rev_a2=../firmware/esp32/flamekeeper-rev-a2.yaml alerts=../firmware/esp32/components/flamekeeper/automation.cpp tuning=../firmware/esp32/components/flamekeeper/tuning.cpp states=../firmware/esp32/components/flamekeeper
 ```
 
 ```bash

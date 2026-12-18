@@ -152,18 +152,6 @@ sections:
           - condition: state
             entity: $run_started_by
             state: Home Assistant
-      # A run started here stops when Home Assistant has been away this long: shown while it counts.
-      - type: tile
-        entity: $failsafe_time_left
-        name: Failsafe
-        grid_options: {columns: 6}
-        visibility:
-          - condition: state
-            entity: $run_started_by
-            state: Home Assistant
-          - condition: numeric_state
-            entity: $failsafe_time_left
-            above: 0
 
       - type: heading
         heading: Fuel and battery

@@ -15,10 +15,13 @@ key is the sensor the firmware calls "Fuel left". This tool reads the firmware's
               components/flamekeeper folder>`, also if a state a page tests or a run state the cards
               colour is not a word the firmware writes
 
+A board file given as `<board>=<path>` marks its entities as that board's only (`boards`): the
+dashboard does not report them missing on another board.
+
 A renamed entity shows up as one added and one removed: give the new key the old key's note.
 
     uv run --with pyyaml tools/sync_entities.py --check ../firmware/esp32/packages/flamekeeper.yaml \
-        ../firmware/esp32/flamekeeper-rev-a2.yaml \
+        rev_a2=../firmware/esp32/flamekeeper-rev-a2.yaml \
         alerts=../firmware/esp32/components/flamekeeper/automation.cpp \
         tuning=../firmware/esp32/components/flamekeeper/tuning.cpp \
         states=../firmware/esp32/components/flamekeeper
@@ -73,14 +76,17 @@ def entities_in(path):
     return found
 
 
-def firmware(paths):
-    """key -> {domain, name} from the shared package and the board file."""
+def firmware(args):
+    """key -> {domain, name, boards?} from the shared package and the board files."""
     out = {}
-    for path in paths:
+    for arg in args:
+        board, _, path = arg.rpartition("=")
         for domain, name in entities_in(path):
             entry = out.setdefault(key_of(name), {"domain": domain, "name": name})
             if entry["domain"] != domain:
                 sys.exit(f"two entities share the key {key_of(name)}: give one a key by hand")
+            if board:
+                entry.setdefault("boards", []).append(board)
     return out
 
 

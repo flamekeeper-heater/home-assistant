@@ -139,8 +139,8 @@ export function dashboard(config, hass, registry) {
   } else if (found.length > 1 && !config.device_id) {
     tell("overview", `Showing **${nameOf(device)}**, the first of ${found.length} heaters. Pick one in this dashboard's settings.`);
   }
-  // An entity the firmware has, missing here: the firmware and this dashboard are out of step.
-  const lost = Object.entries(ENTITIES).filter(([key]) => !ids[key]).map(([, entity]) => entity.name);
+  // An entity every board has, missing here: the firmware and this dashboard are out of step.
+  const lost = Object.entries(ENTITIES).filter(([key, entity]) => !entity.boards && !ids[key]).map(([, entity]) => entity.name);
   if (lost.length) {
     page("details").sections.push({ type: "grid", cards: [
       { type: "heading", heading: "Not found on this heater", icon: "mdi:help-circle-outline" },

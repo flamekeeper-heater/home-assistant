@@ -37,7 +37,7 @@ blueprint:
         - CO alarm
         - CO sensor fault
         - Glow plug may be the wrong type
-        - Fan-only or priming fault
+        - Fault with the burner off
         - Safety chip update failed
       selector:
         select:
@@ -56,7 +56,7 @@ blueprint:
             - CO alarm
             - CO sensor fault
             - Glow plug may be the wrong type
-            - Fan-only or priming fault
+            - Fault with the burner off
             - Safety chip update failed
     notify_device:
       name: Phones to notify
@@ -125,7 +125,7 @@ variables:
     CO alarm: "CO alarm: the heater was stopped. Ventilate the space."
     CO sensor fault: "CO sensor fault: the heater runs without CO protection."
     Glow plug may be the wrong type: "Glow plug may be the wrong type: a 24 V plug on a 12 V supply, or a plug not checked since it was fitted. A cold start checks it."
-    Fan-only or priming fault: "Fan only or priming stopped with a fault. Open the Flamekeeper app for the reason."
+    Fault with the burner off: "Fan only, priming or the check up stopped with a fault. Open the Flamekeeper app for the reason."
     Safety chip update failed: "Safety chip update failed. Open the Flamekeeper app to try again."
 
 triggers:

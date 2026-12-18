@@ -26,8 +26,8 @@ Home Assistant puts the heater's name in front and builds the entity id from bot
 | Frost protection | Starts the heater by itself when the room gets this cold, and stops it once the room is warmer again. |
 | Track carbon buildup | Counts carbon building up when the heater burns cool, and clearing when it burns hot. Off: no carbon buildup or alert. |
 | Track glow plug wear | Watches the glow plug's resistance at each start for wear. Off: no wear alert; the readings are still taken. |
-| AUX1 switch | AUX wire 1 as an output: on or off. |
-| AUX2 switch | AUX wire 2 as an output: on or off. |
+| AUX1 switch | AUX wire 1 as an output: on or off. Only on rev A2. |
+| AUX2 switch | AUX wire 2 as an output: on or off. Only on rev A2. |
 
 ## Numbers
 
@@ -51,8 +51,8 @@ Home Assistant puts the heater's name in front and builds the entity id from bot
 | Bluetooth thermometer offset | Added to the Bluetooth thermometer's readings. |
 | Wired sensor temperature offset | Added to the room temperature from the wired sensor. |
 | Power | The power the heater runs at in power level mode, and the fan's in fan only. |
-| Fuel trim | Adds or removes fuel at every power level, at once. Lower it if the exhaust smokes; raise it if the flame goes out. |
-| Fan trim | Adds or removes fan speed at every power level, at once. More air burns cleaner; less is quieter. |
+| Fuel trim | Adds or removes fuel at every power level. Less if the exhaust smokes; more if the flame goes out. 0 after a restart. |
+| Fan trim | Adds or removes fan speed at every power level. More air burns cleaner; less is quieter. 0 after a restart. |
 | Thermostat band | How far below the target the room must be for full power. Smaller reacts harder; larger is gentler. |
 | Thermostat catch-up time | Below target, adds as much power again as the gap gives in this time. Shorter catches up faster, may overshoot; 0: off. |
 | Thermostat min power | The least power the thermostat asks for. Higher keeps the heater cleaner; lower holds a mild room more evenly. |
@@ -119,16 +119,14 @@ Home Assistant puts the heater's name in front and builds the entity id from bot
 | Power demand | The power the heater is burning at. |
 | Altitude | The altitude the altitude fuel trim goes by. |
 | Priming time left | Seconds left while the fuel pump is priming; 0 otherwise. |
-| Intake air temperature | The temperature of the air the heater draws in. |
 | Carbon monoxide | Carbon monoxide at the board, on a board with the sensor. |
 | Setting changes pending | How many heater parameter changes wait to be saved. |
 | Safety chip update progress | How far the safety chip's firmware update is. |
-| Failsafe time left | A run started from Home Assistant stops when Home Assistant has been away 15 minutes: the time left. |
 | Heater fault log entries | How many faults the heater's log holds. |
 | Paired phones | How many phones are paired with the board. |
 | Wi-Fi signal | The board's Wi-Fi signal. |
 | Uptime | Time since the board last restarted. |
-| Run state | What the heater is doing: Off, Starting, Heating, Fan only, Stopping, Cooling down, Priming, Updating firmware, or Paused (the thermostat holds the heat run while the room is warm enough). |
+| Run state | What the heater is doing: Off, Starting, Heating, Fan only, Stopping, Cooling down, Priming, Check up (the heater tests its parts, started from the Flamekeeper app), Updating safety chip, or Paused (the thermostat holds the heat run while the room is warm enough). |
 | Controller status | What the board is doing with the heater: idle, starting, running, priming, stopping, or no reply from the heater. |
 | Setup | "Set up", or what is still to be set before the heater may start. |
 | Fault | The heater's fault, or "None". |
@@ -142,14 +140,14 @@ Home Assistant puts the heater's name in front and builds the entity id from bot
 | Relay | The connection to the internet relay the apps use away from home. |
 | Last heater fault | The newest entry of the heater's fault log. |
 | Last reset reason | Why the board last restarted. |
-| Barometric pressure | The air pressure at the board. It gives the altitude for the altitude fuel trim. |
-| AUX1 voltage | The voltage on AUX wire 1 while it is an input. |
-| AUX2 voltage | The voltage on AUX wire 2 while it is an input. |
-| Board temperature | The temperature of the board at its thermistor. |
-| Fan current | The average current of the fan motor. |
-| Pump current | The average current of the fuel pump. |
-| AUX1 | What AUX wire 1 is set up as, and its state. |
-| AUX2 | What AUX wire 2 is set up as, and its state. |
+| Barometric pressure | The air pressure at the board. It gives the altitude for the altitude fuel trim. Only on rev A2. |
+| AUX1 voltage | The voltage on AUX wire 1 while it is an input. Only on rev A2. |
+| AUX2 voltage | The voltage on AUX wire 2 while it is an input. Only on rev A2. |
+| Board temperature | The temperature of the board at its thermistor. Only on rev A2. |
+| Fan current | The average current of the fan motor. Only on rev A2. |
+| Pump current | The average current of the fuel pump. Only on rev A2. |
+| AUX1 | What AUX wire 1 is set up as, and its state. Only on rev A2. |
+| AUX2 | What AUX wire 2 is set up as, and its state. Only on rev A2. |
 
 ## Actions
 

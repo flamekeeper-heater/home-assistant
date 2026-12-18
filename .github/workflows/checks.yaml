@@ -36,7 +36,7 @@ jobs:
       - name: Entity names
         run: >-
           uv run --with pyyaml tools/sync_entities.py --check
-          firmware/esp32/packages/flamekeeper.yaml firmware/esp32/flamekeeper-rev-a2.yaml
+          firmware/esp32/packages/flamekeeper.yaml rev_a2=firmware/esp32/flamekeeper-rev-a2.yaml
           alerts=firmware/esp32/components/flamekeeper/automation.cpp
           tuning=firmware/esp32/components/flamekeeper/tuning.cpp
           states=firmware/esp32/components/flamekeeper

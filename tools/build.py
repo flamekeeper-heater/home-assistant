@@ -15,6 +15,7 @@ from pathlib import Path
 import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
+BOARDS = {"rev_a2": "rev A2"}
 PAGES = ["overview", "details", "settings", "advanced"]
 DOMAINS = [
     ("climate", "Thermostat"), ("select", "Selects"), ("switch", "Switches"), ("number", "Numbers"),
@@ -48,7 +49,8 @@ def reference(entities):
             continue
         out += [f"## {title}", "", "| Name | What it is |", "|---|---|"]
         for e in rows:
-            out.append(f"| {e['name']} | {e.get('note', '')} |")
+            only = f" Only on {', '.join(BOARDS.get(b, b) for b in e['boards'])}." if e.get("boards") else ""
+            out.append(f"| {e['name']} | {e.get('note', '')}{only} |")
         out.append("")
     out += [
         "## Actions", "",

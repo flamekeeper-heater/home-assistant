@@ -8,8 +8,9 @@ import {
 const device = (id, name) => ({ id, name, manufacturer: "flamekeeper" });
 
 /** A registry for one board: every entity under ids of the user's own choosing. */
-function registry(deviceId, prefix) {
+function registry(deviceId, prefix, { aux = false } = {}) {
   return Object.entries(ENTITIES)
+    .filter(([, e]) => aux || !e.boards)
     .map(([key, e]) => ({ entity_id: `${e.domain}.${prefix}_${key}`, device_id: deviceId, original_name: e.name }));
 }
 
@@ -36,17 +37,27 @@ test("every card gets this heater's ids, whatever the user renamed them to", () 
   const used = [...entityIds(out)];
   assert.deepEqual(used.filter((id) => !known.has(id)), []);
   assert.equal(used.length, known.size, "an entity the board has is on no page");
-  assert.ok(!headings(out.views[1]).includes("Not found on this heater"));
+  const all = registry("a", "h", { aux: true });
+  const onPages = entityIds(dashboard({}, hass(device("a", "Van")), all));
+  assert.deepEqual(all.map((e) => e.entity_id).filter((id) => !onPages.has(id)), [], "an entity only some boards have is on no page");
+});
+
+test("the AUX wires show only on a board that has them", () => {
+  const without = dashboard({}, hass(device("a", "Van")), registry("a", "h"));
+  assert.ok(!headings(without.views[1]).includes("AUX wires"));
+  assert.ok(!headings(without.views[1]).includes("Not found on this heater"));
+  const withAux = dashboard({}, hass(device("a", "Van")), registry("a", "h", { aux: true }));
+  assert.ok(headings(withAux.views[1]).includes("AUX wires"));
 });
 
 test("an entity the firmware no longer has, or a disabled one, is left out and named on Details", () => {
   const reg = registry("a", "h").filter((e) => e.original_name !== "Fuel left")
-    .map((e) => (e.original_name === "Fan current" ? { ...e, disabled_by: "user" } : e));
+    .map((e) => (e.original_name === "Supply voltage" ? { ...e, disabled_by: "user" } : e));
   const out = dashboard({}, hass(device("a", "Van")), reg);
   assert.ok(!JSON.stringify(out).includes('"$'));
-  assert.ok(![...entityIds(out)].includes("sensor.h_fan_current"));
+  assert.ok(![...entityIds(out)].includes("sensor.h_supply_voltage"));
   const details = JSON.stringify(out.views[1]);
-  assert.ok(details.includes("Not found on this heater") && details.includes("Fuel left") && details.includes("Fan current"));
+  assert.ok(details.includes("Not found on this heater") && details.includes("Fuel left") && details.includes("Supply voltage"));
 });
 
 test("with no heater the dashboard is one note on how to add it", () => {

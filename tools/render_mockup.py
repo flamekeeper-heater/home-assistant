@@ -29,7 +29,7 @@ ICON_FOR = {
     "supply_voltage": "car-battery", "controller_status": "remote", "alerts": "bell-alert",
     "setup": "clipboard-check-outline", "fault": "alert-circle-outline", "heat_mode": "tune-variant",
     "power": "fire", "power_demand": "fire", "run_started_by": "account-arrow-right",
-    "failsafe_time_left": "timer-alert", "heat_exchanger_temperature": "thermometer-high",
+    "heat_exchanger_temperature": "thermometer-high",
     "carbon_buildup": "smoke", "carbon_monoxide": "molecule-co", "co_sensor": "molecule-co",
     "frost_protection": "snowflake-thermometer", "frost_protection_temperature": "snowflake-thermometer",
     "clear_alerts": "bell-off-outline", "reset_heater_fault": "restart",
