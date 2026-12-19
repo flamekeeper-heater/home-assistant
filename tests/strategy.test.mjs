@@ -91,7 +91,7 @@ test("the heat exchanger's zones follow the settings, and fold away with trackin
   const on = exchangerZones({ buildsBelow: 135, burnsOff: 200, tracking: true });
   assert.deepEqual(on.tops, [100, 135, 220, 235, 250, 270]); // green to 220 C at least
   assert.deepEqual([14, 120, 210, 230, 240, 300].map((c) => on.zoneAt(c).key),
-    ["cold", "burning_cold", "clean_burn", "burn_off", "turning_down", "overheat"]);
+    ["cold", "burning_cold", "clean_burn", "burn_off", "derating", "overheat"]);
   const off = exchangerZones({ buildsBelow: 135, burnsOff: 200, tracking: false });
   assert.deepEqual(off.tops, [100, 100, 235, 235, 250, 270]);
   assert.equal(off.zoneAt(187).key, "clean_burn");

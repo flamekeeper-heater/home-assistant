@@ -232,7 +232,7 @@ const ZONES = [
   { key: "burning_cold", name: "Burning cold", colours: ["#a86400", "#f29e22"] },
   { key: "clean_burn", name: "Clean burn", colours: ["#4a9954", "#4fa45a"] },
   { key: "burn_off", name: "Burn-off", colours: ["#d44a0c", "#ff6a1c"] },
-  { key: "turning_down", name: "Turning down", colours: ["#bf2a22", "#d9453c"] },
+  { key: "derating", name: "Derating", colours: ["#bf2a22", "#d9453c"] },
   { key: "overheat", name: "Overheat", colours: ["#8a1a13", "#b0281f"] },
 ];
 const FUEL = ["#ab830b", "#f2c230"];
@@ -460,7 +460,7 @@ export function fuelModel(hass, config) {
 // What the heater was doing, as a colour: a zone's, or the theme's grey for off.
 const STATE_TONES = {
   Starting: "burning_cold", Heating: "burn_off", "Fan only": "cold", Stopping: "clean_burn", "Cooling down": "clean_burn",
-  Priming: "burning_cold", "Check up": "cold", "Updating safety chip": "turning_down", Paused: "cold",
+  Priming: "burning_cold", "Check up": "cold", "Updating safety chip": "derating", Paused: "cold",
 };
 const tone = (hass, key) => themed(hass, (ZONES.find((z) => z.key === key) || ZONES[0]).colours);
 
