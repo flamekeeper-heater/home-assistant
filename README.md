@@ -38,8 +38,8 @@ line for each reading. They are part of the plugin's one file, in the colours of
 theme.
 
 It finds the heater's entities by itself, whatever the heater or its entities were renamed to, and
-leaves out what a board does not have. An update of the plugin updates the dashboard. It needs Home
-Assistant 2026.11 or newer, and the board added to Home Assistant (see [Before you start](#before-you-start)).
+leaves out what a board does not have. An update of the plugin updates the dashboard, and the dashboard
+works with a board on any 1.x firmware. It needs Home Assistant 2026.11 or newer, and the board added to Home Assistant (see [Before you start](#before-you-start)).
 
 1. In **Settings > Marketplace**, open the menu and pick **Custom repositories**. Add
    `https://github.com/flamekeeper-heater/home-assistant` with the type **Dashboard**, then install

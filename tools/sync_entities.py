@@ -18,7 +18,8 @@ key is the sensor the firmware calls "Fuel left". This tool reads the firmware's
 A board file given as `<board>=<path>` marks its entities as that board's only (`boards`): the
 dashboard does not report them missing on another board.
 
-A renamed entity shows up as one added and one removed: give the new key the old key's note.
+Entity and alert names change only by adding: a board on any 1.x firmware keeps them all. A key
+reported as gone is a firmware change to undo, not a key to remove here.
 
     uv run --with pyyaml tools/sync_entities.py --check ../firmware/esp32/packages/flamekeeper.yaml \
         rev_a2=../firmware/esp32/flamekeeper-rev-a2.yaml \
