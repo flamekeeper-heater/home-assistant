@@ -3,6 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   ENTITIES, dashboard, exchangerModel, exchangerZones, fuelModel, fuelRangeText, plotPath,
+  dialModel, dialStep, durationText, monoxideModel, numberStep, powerModel, rowShown,
 } from "../dist/flamekeeper-dashboard.js";
 
 const device = (id, name) => ({ id, name, manufacturer: "flamekeeper" });
@@ -25,7 +26,7 @@ function entityIds(node, out = new Set()) {
   return out;
 }
 
-const headings = (view) => view.sections.flatMap((s) => s.cards).filter((c) => c.type === "heading").map((c) => c.heading);
+const headings = (view) => view.sections.flatMap((s) => s.cards).map((c) => c.heading || c.title).filter(Boolean);
 
 test("every card gets this heater's ids, whatever the user renamed them to", () => {
   const reg = registry("a", "van_heater");
@@ -143,6 +144,9 @@ test("the fuel card asks for a tank size, and converts a run in gallons to the t
   assert.deepEqual(empty.marks, []);
   const gallons = fuelModel(withStates({ "sensor.fuel": [50, "%"], "number.tank": [20, "L"], "sensor.run": [1, "gal"], "sensor.rate": [0, "gal/h"] }), card);
   assert.equal(gallons.line, "10.0 L left of 20.0 L · 3.8 L this run");
+  // While it burns: the time until the heater stops at its fuel level, as the app counts it.
+  const burning = fuelModel(withStates({ "sensor.fuel": [18, "%"], "number.tank": [20, "L"], "number.stop": [10, "%"], "sensor.rate": [0.28, "L/h"] }), card);
+  assert.equal(burning.line, "3.6 L left · 6.7 L/day · 5 h 40 min at this rate");
 });
 
 test("a zone's colour follows a dark theme", () => {
@@ -155,6 +159,7 @@ test("the fuel range is worded as in the app, and absent when nothing burns", ()
   assert.equal(fuelRangeText(0.15, 0.2), "45 min at this rate");
   assert.equal(fuelRangeText(0.667, 0.2), "3 h 20 min at this rate");
   assert.equal(fuelRangeText(10.8, 0.28), "39 h at this rate");
+  assert.equal(fuelRangeText(20, 0.28), "3 days at this rate");
   assert.equal(fuelRangeText(10.8, 0), "");
   assert.equal(fuelRangeText(10.8, null), "");
 });
@@ -166,9 +171,82 @@ test("a card keeps its place when the heater lacks an entity the page marks opti
   assert.ok(fuel && !("this_run" in fuel));
 });
 
-test("a history line spans the window on its own scale and is held to now", () => {
+test("a history line spans the window on its own scale, and a reading holds until the next", () => {
   const { line, low, high } = plotPath([[0, 10], [50, 30]], 0, 100);
-  assert.equal(line, "M0.0 96.0L500.0 4.0L1000 4.0");
+  assert.equal(line, "M0.0 96.0L500.0 96.0L500.0 4.0L1000 4.0");
   assert.deepEqual([low, high], [10, 30]);
   assert.equal(plotPath([], 0, 100).line, "");
+});
+
+const dial = { entity: "climate.h", state: "sensor.state", fault: "sensor.fault", started_by: "sensor.by", heat_mode: "select.mode", power: "number.power" };
+const climate = (state, extra = {}, unit = "°C") => {
+  const hass = withStates({ "sensor.state": ["Heating"], "sensor.fault": ["None"], "sensor.by": ["Phone"], "select.mode": ["Temperature"], ...extra });
+  hass.config = { unit_system: { temperature: unit } };
+  hass.states["climate.h"] = { state, attributes: { temperature: 20, current_temperature: 18.4, min_temp: 5, max_temp: 35 } };
+  hass.states["number.power"] = { state: "60", attributes: { min: 1, max: 100, unit_of_measurement: "%" } };
+  return hass;
+};
+
+test("the dial changes what the heater runs by: the target, the power, or the fan's power", () => {
+  const target = dialModel(climate("heat"), dial);
+  assert.deepEqual([target.measure, target.value, target.mode, target.tone], ["target", 20, "temperature", "heating"]);
+  const power = dialModel(climate("heat", { "select.mode": ["Power level"] }), dial);
+  assert.deepEqual([power.measure, power.value, power.mode], ["power", 60, "power"]);
+  const fan = dialModel(climate("fan_only", { "sensor.state": ["Fan only"] }), dial);
+  assert.deepEqual([fan.measure, fan.value, fan.mode, fan.tone], ["fan", 60, "fan_only", "fan"]);
+  const off = dialModel(climate("off", { "sensor.state": ["Off"], "select.mode": ["Power level"] }), dial);
+  assert.deepEqual([off.measure, off.mode], ["power", "off"]);
+});
+
+test("the dial says a fault, and locks while the board is away", () => {
+  assert.equal(dialModel(climate("off", { "sensor.fault": ["Flame-out"] }), dial).word, "Fault");
+  assert.equal(dialModel(climate("unavailable"), dial).live, false);
+});
+
+test("− and + step on the dial's grid and stop at the board's limits", () => {
+  const c = { min: 5, max: 35, step: 0.5 };
+  assert.deepEqual([dialStep({ value: 20, limits: c }, 1), dialStep({ value: 20.3, limits: c }, 1), dialStep({ value: 20.3, limits: c }, -1)], [20.5, 20.5, 20]);
+  assert.equal(dialStep({ value: 35, limits: c }, 1), null);
+  assert.equal(dialStep({ value: 62, limits: { min: 5, max: 100, step: 5 } }, -1), 60);
+});
+
+test("a setting's − and + stay on the number's own grid and inside its range", () => {
+  assert.equal(numberStep(0.022, { min: 0.01, max: 0.1, step: 0.001 }, 1), 0.023);
+  assert.equal(numberStep(-0.1, { min: -10, max: 10, step: 0.1 }, 1), 0);
+  assert.equal(numberStep(100, { min: 1, max: 100, step: 1 }, 1), null);
+});
+
+test("carbon monoxide is said in words, and an alarm over all", () => {
+  const card = { entity: "sensor.co", sensor: "sensor.s" };
+  const said = (ppm, s) => monoxideModel(withStates({ "sensor.co": [ppm, "ppm"], "sensor.s": [s] }), card);
+  assert.deepEqual([said(3, "OK").words, said(3, "OK").tone], ["Sensor OK", "green"]);
+  assert.match(said(80, "OK").words, /ventilate/);
+  assert.deepEqual([said(20, "Alarm").words, said(20, "Alarm").tone], ["Alarm · heater stopped", "red"]);
+});
+
+test("the power card marks a target only in power level mode", () => {
+  const card = { entity: "sensor.p", state: "sensor.state", mode: "select.mode", target: "number.power" };
+  const said = (mode, state, p) => powerModel(withStates({ "sensor.p": [p, "%"], "sensor.state": [state], "select.mode": [mode], "number.power": [60, "%"] }), card);
+  assert.deepEqual([said("Temperature", "Heating", 40).target, said("Power level", "Heating", 40).target], [null, 60]);
+  assert.equal(said("Power level", "Off", 0).value, "Off");
+  assert.deepEqual([said("Temperature", "Fan only", 15).value, said("Temperature", "Fan only", 15).level], ["Off", 0]); // the fan's power is not the burner's
+});
+
+test("Settings keeps the app's pages in order and drops a row the board lacks", () => {
+  const reg = registry("a", "h").filter((e) => e.original_name !== "Web API temperature offset");
+  const card = dashboard({}, hass(device("a", "Van")), reg).views[2].sections[0].cards[0];
+  assert.deepEqual(card.groups[0].pages.map((p) => p.key), ["about", "battery", "thermostat", "mixture", "fuel", "maintenance"]);
+  const rows = card.groups[0].pages[2].sections.flatMap((s) => s.rows);
+  assert.ok(!JSON.stringify(rows).includes("web_api"));
+  assert.ok(rows.find((r) => r.entity === "switch.h_pause_when_warm").help);
+});
+
+test("a row shows by its condition, and also when its condition's entity is unknown", () => {
+  const h = withStates({ "switch.pause": ["off"] });
+  assert.equal(rowShown(h, { when: { entity: "switch.pause", state: "on" } }), false);
+  assert.equal(rowShown(h, { when: { state: "on" } }), true);
+});
+
+test("a long time is said in hours or days", () => {
+  assert.deepEqual([durationText(11100), durationText(154321)], ["3 h 5 min", "1 d 18 h"]);
 });

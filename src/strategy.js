@@ -59,20 +59,32 @@ function hasMissing(node) {
   return false;
 }
 
-/** A row of an `entities` card: named as the firmware names it, unless the page gives a name. */
-function row(source, ids) {
+/** A row of a list: named as the firmware names it, unless the page gives a name; `help` adds the firmware's words on it. */
+function row(source, ids, help) {
   const filled = fill(source, ids);
   if (hasMissing(filled)) return null;
-  const key = typeof source.entity === "string" && source.entity.slice(1);
-  return filled.name || !ENTITIES[key] ? filled : { ...filled, name: ENTITIES[key].name };
+  const entity = typeof source.entity === "string" ? ENTITIES[source.entity.slice(1)] : null;
+  if (!entity) return filled;
+  return { name: entity.name, ...(help && entity.note ? { help: entity.note } : {}), ...filled };
+}
+
+/** A list with the rows this heater has; null with none. */
+function list(source, ids) {
+  const { help, ...rest } = source;
+  const rows = source.rows.map((r) => row(r, ids, help)).filter(Boolean);
+  return rows.length ? { ...fill({ ...rest, rows: [] }, ids), rows } : null;
 }
 
 /** A card with its ids filled in; null when the heater lacks an entity it needs. */
 function card(source, ids) {
-  if (source.type === "entities") {
-    const rows = source.entities.map((r) => row(r, ids)).filter(Boolean);
-    const rest = fill({ ...source, entities: [] }, ids);
-    return rows.length && !hasMissing(rest) ? { ...rest, entities: rows } : null;
+  if (source.rows) return list(source, ids);
+  if (source.groups) {
+    const groups = source.groups.map((g) => ({
+      ...g,
+      pages: g.pages.map((p) => ({ ...fill({ ...p, sections: [] }, ids), sections: p.sections.map((s) => list(s, ids)).filter(Boolean) }))
+        .filter((p) => p.sections.length),
+    })).filter((g) => g.pages.length);
+    return groups.length ? { ...source, groups } : null;
   }
   const filled = fill(source, ids);
   return hasMissing(filled) ? null : filled;

@@ -37,6 +37,7 @@ ROOT = Path(__file__).resolve().parent.parent
 MANIFEST = ROOT / "entities.yaml"
 VIEWS = ROOT / "dashboard"
 CARDS = ROOT / "src/cards.js"
+DIAL = ROOT / "src/dial.js"
 
 # ESPHome platform -> Home Assistant domain.
 DOMAINS = {
@@ -107,12 +108,12 @@ def keys_used():
 
 
 def states_used():
-    """word -> where: every state a page's condition tests, and every run state the cards colour."""
+    """word -> where: every state a page's condition or a row's `when` tests, and every run state the cards colour."""
     used = {}
 
     def walk(node, where):
         if isinstance(node, dict):
-            if node.get("condition") == "state":
+            if node.get("condition") == "state" or set(node) == {"entity", "state"}:
                 for field in ("state", "state_not"):
                     words = node.get(field, [])
                     for word in [words] if isinstance(words, str) else words:
@@ -125,9 +126,10 @@ def states_used():
 
     for view in sorted(VIEWS.glob("*.yaml")):
         walk(yaml.safe_load(view.read_text()), view.name)
-    block = re.search(r"STATE_TONES = \{(.*?)\};", CARDS.read_text(), re.S)
-    for word in re.findall(r'(?:"([^"]+)"|(\w+)):\s*"\w+"', block.group(1)):
-        used.setdefault(word[0] or word[1], CARDS.name)
+    for path, name in ((CARDS, "STATE_TONES"), (DIAL, "DIAL_STATES")):
+        block = re.search(name + r" = \{(.*?)\};", path.read_text(), re.S)
+        for word in re.findall(r'(?:"([^"]+)"|(\w+)):\s*"\w+"', block.group(1)):
+            used.setdefault(word[0] or word[1], path.name)
     return {word: where for word, where in used.items() if word not in OWN_STATES}
 
 

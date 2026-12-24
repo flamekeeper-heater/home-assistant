@@ -1,91 +1,51 @@
-# Advanced: the tuning the Flamekeeper app keeps in each settings page's Advanced section, grouped
-# by the same page names, then the loose ones. Each row shows the firmware's name, as the app does.
+# Advanced: what the Flamekeeper app keeps under Advanced on its Thermostat and Fuel mixture pages, in the
+# app's order, and the heater parameters that wait to be saved.
 title: Advanced
 path: advanced
 icon: mdi:tune-vertical-variant
 type: sections
 max_columns: 2
 sections:
-  # Two columns, each one section, so nothing leaves a gap beside a taller neighbour.
   - type: grid
     cards:
-      - type: heading
-        heading: Thermostat
-        icon: mdi:thermostat
-      - type: entities
-        entities:
-          - entity: $thermostat_band
-          - entity: $thermostat_catch_up_time
-          - entity: $thermostat_min_power
-          - entity: $thermostat_ramp_up_per_minute
-          - entity: $thermostat_ramp_down_per_minute
-          - entity: $thermostat_stop_above_target
-          - entity: $thermostat_start_below_target
-          - entity: $thermostat_min_run_time
-          - entity: $thermostat_min_off_time
-          - entity: $power_without_room_temperature
+      - type: custom:flamekeeper-list-card
+        title: Thermostat
+        help: true
+        rows:
+          - {entity: $thermostat_band}
+          - {entity: $thermostat_catch_up_time}
+          - {entity: $thermostat_min_power}
+          - {entity: $thermostat_ramp_up_per_minute}
+          - {entity: $thermostat_ramp_down_per_minute}
+          - {entity: $power_without_room_temperature}
+        grid_options: {columns: full, rows: auto}
 
-      - type: heading
-        heading: Room temperature
-        icon: mdi:home-thermometer
-      - type: entities
-        entities:
-          - entity: $wired_sensor_temperature_offset
-          - entity: $bluetooth_thermometer_offset
-          - entity: $home_assistant_temperature_offset
-          - entity: $intake_air_temperature_offset
-          - entity: $web_api_temperature_offset
-
-      - type: heading
-        heading: Other
-        icon: mdi:dots-horizontal
-      - type: entities
-        entities:
-          - entity: $pump_size
-      - type: markdown
-        text_only: true
-        content: >-
-          Heater size, pump and fan ranges and the check up are set in the Flamekeeper app; use its
-          tuning guide before changing the pump size.
+  - type: grid
+    cards:
+      - type: custom:flamekeeper-list-card
+        title: Altitude
+        help: true
+        rows:
+          - {entity: $altitude}
+          - {entity: $altitude_offset}
+          - {entity: $altitude_trim_minimum_elevation}
+          - {entity: $altitude_fuel_reduction_per_1000_m}
+          - {entity: $altitude_max_fuel_reduction}
+          - {entity: $altitude_smoothing_time}
+          - {entity: $altitude_trim_deadband}
+        grid_options: {columns: full, rows: auto}
       # Heater parameters set with the board's set_parameter action wait here until saved: shown only
       # while some wait.
-      - type: heading
-        heading: Heater parameters
-        heading_style: subtitle
-        icon: mdi:playlist-edit
-        visibility: &pending
+      - type: custom:flamekeeper-list-card
+        title: Heater parameters
+        rows:
+          - {entity: $settings_status}
+          - {entity: $setting_changes_pending}
+          - {entity: $save_settings_to_heater}
+          - {entity: $discard_setting_changes}
+        note: Not in effect until you save them to the heater.
+        grid_options: {columns: full, rows: auto}
+        visibility:
           - condition: numeric_state
             entity: $setting_changes_pending
             above: 0
-      - type: entities
-        visibility: *pending
-        entities:
-          - entity: $settings_status
-          - entity: $setting_changes_pending
-          - entity: $save_settings_to_heater
-          - entity: $discard_setting_changes
-
-  - type: grid
-    cards:
-      - type: heading
-        heading: Fuel mixture
-        icon: mdi:fire
-      - type: entities
-        entities:
-          - entity: $altitude
-          - entity: $altitude_offset
-          - entity: $altitude_trim_minimum_elevation
-          - entity: $altitude_fuel_reduction_per_1000_m
-          - entity: $altitude_max_fuel_reduction
-          - entity: $altitude_smoothing_time
-          - entity: $altitude_trim_deadband
-
-      - type: heading
-        heading: Maintenance
-        icon: mdi:wrench-clock
-      - type: entities
-        entities:
-          - entity: $carbon_builds_below
-          - entity: $carbon_burns_off_above
-          - entity: $carbon_clear_time
-          - entity: $glow_plug_wear_alert_at

@@ -1,159 +1,96 @@
-# Details: every live reading, the upkeep counters, the AUX wires and the board itself. A row for
-# an entity that only some boards have is left out on the others.
+# Details: the last hours, every live reading, the upkeep counters, the AUX wires and the board itself, on
+# the same cards as the Overview. A row for an entity that only some boards have is left out on the others.
 title: Details
 path: details
 icon: mdi:chart-line
 type: sections
 max_columns: 2
 sections:
-  # Two columns, each one section, so nothing leaves a gap beside a taller neighbour.
   - type: grid
     cards:
-      - type: heading
-        heading: Burner
-        icon: mdi:fire
       - type: custom:flamekeeper-history-card
-        hours: 6
+        title: Last 12 hours
+        hours: 12
         state: $run_state
         series:
-          - {entity: $fuel_pump_rate, name: Fuel pump, tone: clean_burn}
-          - {entity: $fan_speed, name: Fan, tone: cold}
+          - {entity: $heat_exchanger_temperature, name: Heat exchanger, tone: burn_off}
+          - {entity: $room_temperature, name: Room, tone: cold}
+          - {entity: $fuel_pump_rate, name: Fuel pump, tone: burning_cold}
+          - {entity: $fan_speed, name: Fan speed, tone: clean_burn}
         grid_options: {columns: full, rows: auto}
-      - type: entities
-        entities:
-          - entity: $power_demand
-          - entity: $fuel_rate
-          - entity: $fuel_used_this_run
-          - entity: $glow_plug_power_measured
-          - entity: $glow_plug_target_power
-          - entity: $glow_plug_voltage
-          - entity: $glow_plug_current
-          - entity: $fan_voltage
-          - entity: $fan_current
-          - entity: $pump_current
-          - entity: $altitude
-          - entity: $fault_reason
-
-      - type: heading
-        heading: Priming
-        heading_style: subtitle
-        icon: mdi:gas-station
-      - type: tile
-        entity: $prime_fuel_pump
-        name: Prime fuel pump
-        hide_state: true
-        grid_options: {columns: 6}
-        tap_action:
-          action: perform-action
-          perform_action: button.press
-          target: {entity_id: $prime_fuel_pump}
-          confirmation:
-            text: Prime the fuel pump? Use it only when you are at the heater.
-      - type: tile
-        entity: $stop_priming
-        name: Stop priming
-        hide_state: true
-        grid_options: {columns: 6}
-        tap_action:
-          action: perform-action
-          perform_action: button.press
-          target: {entity_id: $stop_priming}
-      - type: tile
-        entity: $priming_time_left
-        name: Priming time left
-        grid_options: {columns: full}
-        visibility:
-          - condition: numeric_state
-            entity: $priming_time_left
-            above: 0
-
-      - type: heading
-        heading: Board
-        icon: mdi:chip
-      - type: entities
-        entities:
-          - entity: $controller_status
-          - entity: $board_temperature
-          - entity: $barometric_pressure
-          - entity: $wi_fi_signal
-          - entity: $relay
-          - entity: $paired_phones
-          - entity: $uptime
-          - entity: $last_reset_reason
+      - type: custom:flamekeeper-list-card
+        title: Burner
+        icon: mdi:fire
+        tone: heating
+        plain: true
+        rows:
+          - {entity: $power_demand, name: Power}
+          - {entity: $fuel_rate}
+          - {entity: $fuel_used_this_run}
+          - {entity: $glow_plug_power_measured, name: Glow plug power}
+          - {entity: $glow_plug_target_power}
+          - {entity: $glow_plug_voltage}
+          - {entity: $glow_plug_current}
+          - {entity: $fan_voltage}
+          - {entity: $fan_current}
+          - {entity: $pump_current}
+          - {entity: $altitude}
+          - {entity: $fault_reason}
+        grid_options: {columns: full, rows: auto}
 
   - type: grid
     cards:
-      - type: heading
-        heading: Upkeep
-        icon: mdi:wrench-clock
-      - type: entities
-        entities:
-          - entity: $carbon_buildup
-          - entity: $burner_hours
-          - entity: $glow_plug_hours
-          - entity: $fuel_used
-          - entity: $last_heater_fault
-          - entity: $heater_fault_log_entries
-      - type: tile
-        entity: $reset_carbon_buildup
-        name: Reset carbon buildup
-        hide_state: true
-        grid_options: {columns: full}
-        tap_action:
-          action: perform-action
-          perform_action: button.press
-          target: {entity_id: $reset_carbon_buildup}
-          confirmation: {text: "Set the carbon buildup back to 0?"}
-      - type: tile
-        entity: $new_glow_plug_installed
-        name: New glow plug installed
-        hide_state: true
-        grid_options: {columns: full}
-        tap_action:
-          action: perform-action
-          perform_action: button.press
-          target: {entity_id: $new_glow_plug_installed}
-          confirmation: {text: "Forget the old glow plug's readings?"}
-      - type: tile
-        entity: $clear_heater_fault_log
-        name: Clear heater fault log
-        grid_options: {columns: full}
-        hide_state: true
-        tap_action:
-          action: perform-action
-          perform_action: button.press
-          target: {entity_id: $clear_heater_fault_log}
-          confirmation: {text: "Clear the heater's fault log?"}
-
+      - type: custom:flamekeeper-list-card
+        title: Upkeep
+        icon: mdi:wrench-outline
+        tone: glow
+        plain: true
+        rows:
+          - {entity: $carbon_buildup}
+          - {entity: $burner_hours}
+          - {entity: $glow_plug_hours}
+          - {entity: $fuel_used}
+          - {entity: $last_heater_fault}
+          - {entity: $heater_fault_log_entries}
+          - {entity: $clear_heater_fault_log, ask: "Clear the heater's fault log?"}
+        grid_options: {columns: full, rows: auto}
       # Only on a board with the AUX wires.
-      - type: heading
-        heading: AUX wires
-        heading_style: subtitle
+      - type: custom:flamekeeper-list-card
+        title: AUX wires
         icon: mdi:electric-switch
-      - type: entities
-        entities:
-          - entity: $aux1
-          - entity: $aux1_voltage
-          - entity: $aux1_switch
-          - entity: $aux2
-          - entity: $aux2_voltage
-          - entity: $aux2_switch
-
-      - type: heading
-        heading: Safety chip firmware
-        icon: mdi:progress-upload
-      - type: entities
-        entities:
-          - entity: $safety_chip_firmware
-          - entity: $safety_chip_update_status
-          - entity: $safety_chip_update_progress
-      - type: tile
-        entity: $update_safety_chip_firmware
-        name: Update safety chip firmware
-        grid_options: {columns: full}
-        hide_state: true
-        tap_action:
-          action: perform-action
-          perform_action: button.press
-          target: {entity_id: $update_safety_chip_firmware}
-          confirmation: {text: "Update the safety chip's firmware now? The heater must be off."}
+        tone: fan
+        plain: true
+        rows:
+          - {entity: $aux1}
+          - {entity: $aux1_voltage}
+          - {entity: $aux1_switch}
+          - {entity: $aux2}
+          - {entity: $aux2_voltage}
+          - {entity: $aux2_switch}
+        grid_options: {columns: full, rows: auto}
+      - type: custom:flamekeeper-list-card
+        title: Board
+        icon: mdi:chip
+        tone: green
+        plain: true
+        rows:
+          - {entity: $controller_status}
+          - {entity: $board_temperature}
+          - {entity: $barometric_pressure}
+          - {entity: $wi_fi_signal}
+          - {entity: $relay}
+          - {entity: $paired_phones}
+          - {entity: $uptime}
+          - {entity: $last_reset_reason}
+        grid_options: {columns: full, rows: auto}
+      - type: custom:flamekeeper-list-card
+        title: Safety chip firmware
+        icon: mdi:shield-outline
+        tone: cooling
+        plain: true
+        rows:
+          - {entity: $safety_chip_firmware, name: Version}
+          - {entity: $safety_chip_update_status, name: Update status}
+          - {entity: $safety_chip_update_progress, name: Update progress}
+          - {entity: $update_safety_chip_firmware, ask: "Update the safety chip's firmware now? The heater must be off."}
+        grid_options: {columns: full, rows: auto}

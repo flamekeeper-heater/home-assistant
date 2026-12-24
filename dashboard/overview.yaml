@@ -1,150 +1,155 @@
-# Overview: what the heater is doing, the controls a person uses every day, and anything that
-# needs attention. An entity is written as its key in entities.yaml with a dollar sign in front; a
-# card whose entity this heater does not have is left out.
+# Overview: the board's own web page, in Home Assistant: the dial and its mode buttons, then anything that
+# needs attention, then the readings, in the web page's order and with its names. An entity is written as
+# its key in entities.yaml with a dollar sign in front; a card whose entity this heater does not have is
+# left out, and `$?` marks one a card can do without.
 title: Overview
 path: overview
 icon: mdi:radiator
 type: sections
 max_columns: 2
-badges:
-  - type: entity
-    entity: $room_temperature
-  - type: entity
-    entity: $fuel_left
-  - type: entity
-    entity: $supply_voltage
 sections:
-  # Two columns, each one section, so nothing leaves a gap beside a taller neighbour.
   - type: grid
     cards:
-      - type: heading
-        heading: Heater
-        icon: mdi:radiator
+      - type: custom:flamekeeper-dial-card
+        entity: $heater
+        state: $run_state
+        fault: $?fault
+        started_by: $?run_started_by
+        heat_mode: $?heat_mode
+        power: $?power
+        grid_options: {columns: full, rows: auto}
 
-      # While the board is away: since when. A run started here stops after 15 minutes of it.
-      - type: tile
+  - type: grid
+    cards:
+      # While the board is away: since when.
+      - type: custom:flamekeeper-notice-card
         entity: $run_state
-        name: Heater board not reachable
+        title: Heater board not reachable
+        text: Home Assistant has no answer from the board.
+        since: true
         icon: mdi:lan-disconnect
-        color: red
-        state_content: [last_changed]
-        grid_options: {columns: full}
+        grid_options: {columns: full, rows: auto}
         visibility:
           - condition: state
             entity: $run_state
             state: unavailable
-
       # Shown only when there is something to act on: not while the board is away.
-      - type: tile
+      - type: custom:flamekeeper-notice-card
+        entity: $fault
+        tone: fault
+        text: Check the heater, then reset the fault.
+        since: true
+        button: $?reset_heater_fault
+        action: Reset
+        question: Reset the heater's fault?
+        grid_options: {columns: full, rows: auto}
+        visibility:
+          - condition: state
+            entity: $fault
+            state_not: ["None", unavailable, unknown]
+      - type: custom:flamekeeper-notice-card
+        entity: $alerts
+        button: $?clear_alerts
+        action: Clear
+        grid_options: {columns: full, rows: auto}
+        visibility:
+          - condition: state
+            entity: $alerts
+            state_not: ["None", unavailable, unknown]
+      - type: custom:flamekeeper-notice-card
         entity: $setup
-        name: Setup
-        grid_options: {columns: full}
-        color: orange
+        text: Finish the setup in the Flamekeeper app.
+        icon: mdi:clipboard-check-outline
+        grid_options: {columns: full, rows: auto}
         visibility:
           - condition: state
             entity: $setup
             state_not: ["Set up", unavailable, unknown]
-      - type: tile
-        entity: $alerts
-        name: Alerts
-        color: red
-        grid_options: {columns: 6}
-        visibility:
-          - condition: state
-            entity: $alerts
-            state_not: ["None", unavailable, unknown]
-      - type: tile
-        entity: $clear_alerts
-        name: Clear
-        hide_state: true
-        grid_options: {columns: 6}
-        tap_action:
-          action: perform-action
-          perform_action: button.press
-          target: {entity_id: $clear_alerts}
-        visibility:
-          - condition: state
-            entity: $alerts
-            state_not: ["None", unavailable, unknown]
-      - type: tile
-        entity: $fault
-        name: Heater fault
-        color: red
-        state_content: [state, last_changed]
-        grid_options: {columns: 6}
-        visibility:
-          - condition: state
-            entity: $fault
-            state_not: ["None", unavailable, unknown]
-      - type: tile
-        entity: $reset_heater_fault
-        name: Reset
-        hide_state: true
-        grid_options: {columns: 6}
-        tap_action:
-          action: perform-action
-          perform_action: button.press
-          target: {entity_id: $reset_heater_fault}
-          confirmation: {text: "Reset the heater's fault?"}
-        visibility:
-          - condition: state
-            entity: $fault
-            state_not: ["None", unavailable, unknown]
 
-      # The focus of the page: the thermostat, with the two things set most often under it.
-      - type: thermostat
-        entity: $heater
-        name: Heater
-        show_current_as_primary: true
-        grid_options: {columns: full, rows: 5}
-        features:
-          - type: climate-hvac-modes
-            style: icons
-            hvac_modes: ["off", heat, fan_only]
-      - type: tile
-        entity: $heat_mode
-        name: Heat by
-        icon: mdi:tune-variant
-        grid_options: {columns: full, rows: 1}
-        features_position: inline
-        features:
-          - type: select-options
-      # Power level mode and fan only: the power. In temperature mode the dial sets the target.
-      - type: tile
-        entity: $power
-        name: Power
-        icon: mdi:speedometer
-        grid_options: {columns: full, rows: 1}
-        features_position: inline
-        features:
-          - type: numeric-input
-            style: slider
-        visibility:
-          - condition: or
-            conditions:
-              - condition: state
-                entity: $heat_mode
-                state: Power level
-              - condition: state
-                entity: $heater
-                state: fan_only
-      - type: tile
-        entity: $run_state
-        name: State
-        state_content: [state, last_changed]
-        grid_options: {columns: 6}
-      - type: tile
-        entity: $power_demand
-        name: Burning at
-        grid_options: {columns: 6}
-      - type: tile
-        entity: $run_started_by
-        name: Started by
-        grid_options: {columns: 6}
+      # The heat exchanger on its scale of zones: the edges are the board's own settings.
+      - type: custom:flamekeeper-exchanger-card
+        entity: $heat_exchanger_temperature
+        carbon: $?carbon_buildup
+        builds_below: $?carbon_builds_below
+        burns_off: $?carbon_burns_off_above
+        tracking: $?track_carbon_buildup
+        grid_options: {columns: full, rows: auto}
+      - type: custom:flamekeeper-fuel-card
+        entity: $fuel_left
+        tank_size: $tank_size
+        low: $?low_fuel_alert_at
+        stop: $?stop_the_heater_at
+        this_run: $?fuel_used_this_run
+        rate: $?fuel_rate
+        filled: $?fuel_tank_filled
+        grid_options: {columns: full, rows: auto}
+      - type: custom:flamekeeper-reading-card
+        entity: $fuel_used_this_run
+        name: This run
+        icon: mdi:fire
+        tone: heating
+        cells:
+          - {entity: $fuel_rate, name: Fuel rate}
+          - {entity: $run_started_by, name: Started by}
+        grid_options: {columns: full, rows: auto}
         visibility:
           - condition: state
             entity: $run_started_by
-            state_not: ["Not running", unavailable, unknown]
+            state_not: ["Not running", "Fan only", "Priming", "Check up", unavailable, unknown]
+      - type: custom:flamekeeper-power-card
+        entity: $power_demand
+        state: $run_state
+        mode: $?heat_mode
+        target: $?power
+        grid_options: {columns: full, rows: auto}
+      - type: custom:flamekeeper-reading-card
+        entity: $fuel_pump_rate
+        name: Fuel pump
+        icon: mdi:water-outline
+        tone: fuel
+        small: true
+        grid_options: {columns: 6, rows: auto}
+      - type: custom:flamekeeper-reading-card
+        entity: $fan_speed
+        name: Fan speed
+        icon: mdi:fan
+        tone: fan
+        small: true
+        grid_options: {columns: 6, rows: auto}
+      - type: custom:flamekeeper-reading-card
+        entity: $glow_plug_power_measured
+        name: Glow plug
+        icon: mdi:lightning-bolt-outline
+        tone: glow
+        line:
+          - {entity: $glow_plug_target_power, name: Target}
+          - {entity: $glow_plug_voltage}
+          - {entity: $glow_plug_current}
+        grid_options: {columns: full, rows: auto}
+        visibility:
+          - condition: or
+            conditions:
+              - condition: numeric_state
+                entity: $glow_plug_power_measured
+                above: 0
+              - condition: numeric_state
+                entity: $glow_plug_target_power
+                above: 0
+      - type: custom:flamekeeper-monoxide-card
+        entity: $carbon_monoxide
+        sensor: $co_sensor
+        grid_options: {columns: full, rows: auto}
+        visibility:
+          - condition: state
+            entity: $co_sensor
+            state_not: ["Not installed", unavailable, unknown]
+      - type: custom:flamekeeper-reading-card
+        entity: $supply_voltage
+        name: Battery
+        icon: mdi:car-battery
+        tone: green
+        grid_options: {columns: full, rows: auto}
+      # The board stops a run started here once Home Assistant has been away.
       - type: markdown
         text_only: true
         content: This run stops by itself if Home Assistant is away for 15 minutes.
@@ -152,141 +157,3 @@ sections:
           - condition: state
             entity: $run_started_by
             state: Home Assistant
-
-      - type: heading
-        heading: Fuel and battery
-        icon: mdi:barrel
-      # The tank's level with the low fuel alert's mark and the stop's, as the app draws it. `$?`: the
-      # card stays when the heater's firmware has no such sensor yet.
-      - type: custom:flamekeeper-fuel-card
-        entity: $fuel_left
-        tank_size: $tank_size
-        low: $low_fuel_alert_at
-        stop: $stop_the_heater_at
-        this_run: $?fuel_used_this_run
-        rate: $?fuel_rate
-        grid_options: {columns: full, rows: auto}
-      - type: tile
-        entity: $fuel_tank_filled
-        name: Tank filled
-        icon: mdi:gas-station
-        hide_state: true
-        vertical: true
-        grid_options: {columns: 6, rows: 2}
-        tap_action:
-          action: perform-action
-          perform_action: button.press
-          target: {entity_id: $fuel_tank_filled}
-          confirmation: {text: "Mark the tank as full?"}
-      - type: tile
-        entity: $supply_voltage
-        name: Battery
-        grid_options: {columns: 6}
-        features:
-          - type: trend-graph
-            hours_to_show: 12
-      - type: tile
-        entity: $carbon_monoxide
-        name: Carbon monoxide
-        grid_options: {columns: 6}
-        visibility:
-          - condition: state
-            entity: $co_sensor
-            state_not: ["Not installed", unavailable, unknown]
-      - type: tile
-        entity: $co_sensor
-        name: CO sensor
-        grid_options: {columns: 6}
-        visibility:
-          - condition: state
-            entity: $co_sensor
-            state_not: ["Not installed", "Alarm", "Sensor fault", "Too cold", unavailable, unknown]
-      # The same in red while the sensor raises a warning.
-      - type: tile
-        entity: $co_sensor
-        name: CO sensor
-        color: red
-        grid_options: {columns: 6}
-        visibility:
-          - condition: state
-            entity: $co_sensor
-            state: ["Alarm", "Sensor fault", "Too cold"]
-
-  - type: grid
-    cards:
-      - type: heading
-        heading: Burn
-        icon: mdi:fire
-        badges:
-          - type: entity
-            entity: $room_temperature
-      # The heat exchanger on its scale of zones, as the app draws it: the edges are the board's own
-      # settings.
-      - type: custom:flamekeeper-exchanger-card
-        entity: $heat_exchanger_temperature
-        carbon: $carbon_buildup
-        builds_below: $carbon_builds_below
-        burns_off: $carbon_burns_off_above
-        tracking: $track_carbon_buildup
-        grid_options: {columns: full, rows: auto}
-      # On the board's whole range: the heater's own pump and fan ranges are safety chip settings
-      # Home Assistant has no entity for. Left out while the board is away: a gauge shows a warning
-      # box then.
-      - type: gauge
-        entity: $fuel_pump_rate
-        visibility:
-          - condition: state
-            entity: $fuel_pump_rate
-            state_not: [unavailable, unknown]
-        name: Fuel pump
-        needle: true
-        min: 0
-        max: 6
-        grid_options: {columns: 6, rows: 3}
-      - type: gauge
-        entity: $fan_speed
-        visibility:
-          - condition: state
-            entity: $fan_speed
-            state_not: [unavailable, unknown]
-        name: Fan
-        needle: true
-        min: 0
-        max: 6000
-        grid_options: {columns: 6, rows: 3}
-      # The last 12 hours, drawn by the dashboard: what the heater did, and the two temperatures,
-      # each on its own scale.
-      - type: custom:flamekeeper-history-card
-        hours: 12
-        state: $run_state
-        series:
-          - {entity: $heat_exchanger_temperature, name: Heat exchanger, tone: burn_off}
-          - {entity: $room_temperature, name: Room, tone: cold}
-        grid_options: {columns: full, rows: auto}
-
-      - type: heading
-        heading: Automatic starts
-        icon: mdi:snowflake-thermometer
-      - type: tile
-        entity: $frost_protection
-        name: Frost protection
-        grid_options: {columns: full}
-        features_position: inline
-        features:
-          - type: toggle
-      - type: tile
-        entity: $frost_protection_temperature
-        name: Starts at
-        grid_options: {columns: 6}
-      - type: tile
-        entity: $turn_automatic_starts_back_on
-        name: Turn back on
-        grid_options: {columns: 6}
-        hide_state: true
-        tap_action:
-          action: perform-action
-          perform_action: button.press
-          target: {entity_id: $turn_automatic_starts_back_on}
-      - type: markdown
-        text_only: true
-        content: Timers are set in the Flamekeeper app.

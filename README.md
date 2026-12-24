@@ -29,13 +29,16 @@ Home Assistant shows and changes what the board shares with it. These stay in th
 
 ## The dashboard
 
-Four pages for one heater: **Overview** (what it is doing, the daily controls, anything that needs
-attention), **Details** (every reading, the upkeep counters, the board), **Settings** and
-**Advanced** (grouped as the app's settings pages are). Home Assistant's own cards, and three this
-plugin draws itself: the heat exchanger on its scale of zones and the fuel tank's level with its low
-and stop marks, as the app draws them, and the last hours as a strip of what the heater did over a
-line for each reading. They are part of the plugin's one file, in the colours of a light or a dark
-theme.
+Four pages for one heater:
+
+- **Overview**, as the board's own web page: the dial with its mode buttons, anything that needs
+  attention, and the readings.
+- **Details**: the last 12 hours, every reading, the upkeep counters and the board.
+- **Settings**, as the Flamekeeper app's: the same categories, names and words, for the settings the
+  board shares with Home Assistant.
+- **Advanced**: what the app keeps under Advanced on its settings pages.
+
+The cards are the plugin's own, in its one file, in the colours of a light or a dark theme.
 
 It finds the heater's entities by itself, whatever the heater or its entities were renamed to, and
 leaves out what a board does not have. An update of the plugin updates the dashboard, and the dashboard
@@ -93,11 +96,13 @@ and so on), or the second copy replaces the first.
 | `dashboard/` | The four pages. Entities are written as keys (`$fuel_left`), not ids. |
 | `entities.yaml` | What each key is: the domain and the name the firmware gives the entity, with a line on what it means. |
 | `src/strategy.js` | The dashboard strategy: finds the heater and fills the ids in. |
-| `src/cards.js` | The three cards the dashboard draws itself. |
+| `src/cards.js` | The cards for the readings, the notices and the last hours. |
+| `src/dial.js` | The dial and its mode buttons. |
+| `src/settings.js` | The lists of settings, and the Settings page with its categories. |
 | `dist/`, `docs/entities.md` | Built from the above by `tools/build.py`. |
 | `tools/sync_entities.py` | Rewrites or checks `entities.yaml` against the firmware, with the notes of the board's settings; checks the alert blueprint's alerts and their sentences, and the states the pages and cards test. |
 | `tests/` | The strategy and the cards (`node --test tests/*.test.mjs`), the alert blueprint's templates (Python). |
-| `tools/render_mockup.py` | Draws the pages as static HTML (`design/mockups/`) from made-up readings. |
+| `design/mockups/` | Pictures of the pages, with made-up readings. |
 
 With the [firmware](https://github.com/flamekeeper-heater/firmware) checked out beside this folder:
 

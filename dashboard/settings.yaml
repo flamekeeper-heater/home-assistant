@@ -1,76 +1,157 @@
-# Settings: the ones a person sets once and then leaves, grouped as the Flamekeeper app's settings
-# pages are. Each applies as soon as it is changed.
+# Settings: the Flamekeeper app's Settings, with its categories, order, names and words, for the settings
+# Home Assistant has an entity for. Each applies as soon as it is changed. A `help: true` list shows the
+# firmware's words on each setting, as the app does.
 title: Settings
 path: settings
-icon: mdi:tune
+icon: mdi:cog
 type: sections
 max_columns: 2
 sections:
-  # Two columns, each one section, so nothing leaves a gap beside a taller neighbour.
   - type: grid
+    column_span: 2
     cards:
-      - type: heading
-        heading: Basic settings
-        icon: mdi:radiator
-      - type: entities
-        entities:
-          - entity: $heater_name
-          - entity: $heat_mode
-          - entity: $low_battery_cut_off
-
-      - type: heading
-        heading: Fuel mixture
-        icon: mdi:fire
-      - type: entities
-        entities:
-          - entity: $fuel_trim
-          - entity: $fan_trim
-          - entity: $altitude_fuel_trim
-      - type: markdown
-        text_only: true
-        content: >-
-          Heater size, pump and fan ranges and the check up are set in the Flamekeeper app; use its
-          tuning guide before changing the trims.
-
-      - type: heading
-        heading: Maintenance
-        icon: mdi:wrench-clock
-      - type: entities
-        entities:
-          - entity: $track_carbon_buildup
-          - entity: $carbon_buildup_full_after
-          - entity: $track_glow_plug_wear
-
-  - type: grid
-    cards:
-      - type: heading
-        heading: Thermostat
-        icon: mdi:thermostat
-      - type: entities
-        entities:
-          - entity: $room_temperature_source
-          - entity: $room_temperature_sensor
-          - entity: $pause_when_warm
-          - entity: $thermostat_max_power
-
-      - type: heading
-        heading: Fuel usage
-        icon: mdi:barrel
-      - type: entities
-        entities:
-          - entity: $tank_size
-          - entity: $low_fuel_alert_at
-          - entity: $stop_the_heater_at
-          - entity: $fuel_tank_filled
-
-      # With the schedule in the app; the timers themselves are not in Home Assistant.
-      - type: heading
-        heading: Frost protection
-        icon: mdi:snowflake-thermometer
-      - type: entities
-        entities:
-          - entity: $frost_protection
-          - entity: $frost_protection_temperature
-          - entity: $frost_protection_stop_above
-          - entity: $frost_protection_power
-          - entity: $turn_automatic_starts_back_on
+      - type: custom:flamekeeper-settings-card
+        grid_options: {columns: full, rows: auto}
+        groups:
+          - title: Heater
+            pages:
+              - key: about
+                title: Heater name
+                title_entity: $?heater_name
+                icon: mdi:fire
+                tile: "#5c5c60"
+                sections:
+                  - help: true
+                    rows:
+                      - {entity: $heater_name}
+              - key: battery
+                title: Battery
+                icon: mdi:battery
+                tile: "#20844a"
+                sections:
+                  - rows:
+                      - {entity: $supply_voltage}
+                  - help: true
+                    rows:
+                      - {entity: $low_battery_cut_off}
+                    note: The heater stops when the battery stays below the cut-off for 30 seconds.
+              - key: thermostat
+                title: Thermostat
+                icon: mdi:thermometer
+                tile: "#e2401c"
+                sections:
+                  - title: Room sensor
+                    rows:
+                      - {entity: $room_temperature_source, choices: true}
+                  # The page of the source in use.
+                  - help: true
+                    rows:
+                      - {entity: $room_temperature}
+                      - {entity: $room_temperature_sensor, name: Home Assistant sensor, when: {entity: "$?room_temperature_source", state: Home Assistant}}
+                      - {entity: $wired_sensor_temperature_offset, when: {entity: "$?room_temperature_source", state: Wired sensor}}
+                      - {entity: $bluetooth_thermometer_offset, when: {entity: "$?room_temperature_source", state: Bluetooth thermometer}}
+                      - {entity: $home_assistant_temperature_offset, when: {entity: "$?room_temperature_source", state: Home Assistant}}
+                      - {entity: $intake_air_temperature_offset, when: {entity: "$?room_temperature_source", state: Intake air}}
+                      - {entity: $web_api_temperature_offset, when: {entity: "$?room_temperature_source", state: Web API}}
+                  - title: Thermostat
+                    help: true
+                    rows:
+                      - {entity: $thermostat_max_power}
+                      - {entity: $pause_when_warm}
+                      - {entity: $thermostat_stop_above_target, when: {entity: "$?pause_when_warm", state: "on"}}
+                      - {entity: $thermostat_start_below_target, when: {entity: "$?pause_when_warm", state: "on"}}
+                      - {entity: $thermostat_min_run_time, when: {entity: "$?pause_when_warm", state: "on"}}
+                      - {entity: $thermostat_min_off_time, when: {entity: "$?pause_when_warm", state: "on"}}
+                      - {view: advanced, name: Advanced}
+              - key: mixture
+                title: Fuel mixture
+                icon: mdi:fan
+                tile: "#2d48b4"
+                sections:
+                  - title: Fuel pump
+                    rows:
+                      - {entity: $pump_size}
+                    note: The size is how much fuel the pump moves in one stroke, as marked on the pump.
+                  - title: Trims
+                    help: true
+                    rows:
+                      - {entity: $fuel_trim}
+                      - {entity: $fan_trim}
+                    note: >-
+                      Change these as the app's Tuning guide says: after setup, or when the heater burns cold, smokes or
+                      loses its flame. A wrong fuel and air mix can damage the heater. The heater size and the pump and fan
+                      limits are set in the app.
+                  - title: Altitude
+                    help: true
+                    rows:
+                      - {entity: $altitude_fuel_trim}
+                      - {view: advanced, name: Advanced}
+              - key: fuel
+                title: Fuel usage
+                icon: mdi:gas-station
+                tile: "#b06a00"
+                sections:
+                  - rows:
+                      - {entity: $fuel_left, tank_size: $tank_size, low: "$?low_fuel_alert_at", stop: "$?stop_the_heater_at", rate: "$?fuel_rate"}
+                      - {entity: $fuel_used, name: Lifetime}
+                      - {entity: $fuel_tank_filled, name: Tank filled, ask: "Mark the tank as full?"}
+                    note: The heater counts fuel from the pump's strokes; it does not measure the tank. Tap Tank filled after refueling.
+                  - fold: Configure
+                    help: true
+                    rows:
+                      - {entity: $tank_size}
+                      - {entity: $low_fuel_alert_at}
+                      - {entity: $stop_the_heater_at}
+                  - title: Fuel line
+                    rows:
+                      - {entity: $prime_fuel_pump, name: Prime the fuel line, ask: "Prime the fuel line? Use it only when you are at the heater."}
+                      - {entity: $priming_time_left, when: {entity: "$?run_state", state: Priming}}
+                      - {entity: $stop_priming, when: {entity: "$?run_state", state: Priming}}
+                    note: Runs the pump alone to fill an empty line. Only from off.
+              - key: maintenance
+                title: Maintenance
+                icon: mdi:wrench
+                tile: "#7a6a8a"
+                sections:
+                  - title: Carbon buildup
+                    rows:
+                      - {entity: $track_carbon_buildup}
+                      - {entity: $carbon_buildup, bar: true}
+                      - {entity: $reset_carbon_buildup, name: Reset, ask: "Set the carbon buildup back to 0?"}
+                    note: >-
+                      Burning cold leaves carbon (soot) in the heater. This is an estimate of it: it grows while the heater
+                      burns cold and shrinks while it burns hot. Reset sets it to 0 after cleaning the heater by hand.
+                  - fold: How it is counted
+                    help: true
+                    rows:
+                      - {entity: $carbon_builds_below}
+                      - {entity: $carbon_buildup_full_after}
+                      - {entity: $carbon_burns_off_above}
+                      - {entity: $carbon_clear_time}
+                  - title: Glow plug
+                    rows:
+                      - {entity: $track_glow_plug_wear}
+                      - {entity: $glow_plug_wear_alert_at}
+                      - {entity: $new_glow_plug_installed, ask: "Forget the old glow plug's readings?"}
+                    note: >-
+                      At each start the heater measures the glow plug's resistance while hot. A worn plug drifts away from its
+                      first readings. Three starts in a row past the limit raise an alert.
+          # The app's Schedule tab; its timers are not in Home Assistant.
+          - title: Schedule
+            pages:
+              - key: frost
+                title: Frost protection
+                icon: mdi:snowflake
+                tile: "#1678e8"
+                sections:
+                  - rows:
+                      - {entity: $frost_protection}
+                      - {entity: $frost_protection_temperature, name: Start below}
+                      - {entity: $frost_protection_stop_above, name: Stop when warmer by}
+                      - {entity: $frost_protection_power, name: Power}
+                    note: >-
+                      Starts the heater at a fixed power when the room gets this cold, and stops it once the room is that much
+                      warmer. Turning the heater off during such a run turns frost protection off.
+                  - rows:
+                      - {entity: $turn_automatic_starts_back_on}
+                    note: After a problem, frost protection and the timers wait until you turn them on again. Timers are set in the Flamekeeper app.

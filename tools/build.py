@@ -2,7 +2,8 @@
 """Build what is generated from dashboard/*.yaml and entities.yaml.
 
     dist/flamekeeper-dashboard.js   the dashboard strategy Home Assistant loads: src/strategy.js with
-                                    the pages and the entity list put in, then src/cards.js
+                                    the pages and the entity list put in, then the cards:
+                                    src/cards.js, src/dial.js and src/settings.js
     docs/entities.md                the entity reference
 
     uv run --with pyyaml tools/build.py           write them
@@ -24,7 +25,9 @@ DOMAINS = [
 
 
 def strategy(views, entities):
-    data = {key: {k: v for k, v in e.items() if k != "note"} for key, e in entities.items()}
+    # The words on a setting go with it: the pages show them under its row, as the app does.
+    helped = ("switch", "select", "number", "text")
+    data = {key: {k: v for k, v in e.items() if k != "note" or e["domain"] in helped} for key, e in entities.items()}
     return (
         "// Flamekeeper dashboard for Home Assistant. Built by tools/build.py from src/strategy.js,\n"
         "// dashboard/*.yaml and entities.yaml: change those, not this file.\n"
@@ -32,7 +35,7 @@ def strategy(views, entities):
         f"export const ENTITIES = {json.dumps(data, ensure_ascii=False, separators=(',', ':'))};\n\n"
         + (ROOT / "src/strategy.js").read_text()
         + "\n"
-        + (ROOT / "src/cards.js").read_text()
+        + "".join((ROOT / f"src/{name}.js").read_text() for name in ("cards", "dial", "settings"))
     )
 
 
