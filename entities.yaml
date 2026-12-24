@@ -10,7 +10,7 @@ frost_protection: {domain: switch, name: Frost protection, note: 'Starts the hea
 track_carbon_buildup: {domain: switch, name: Track carbon buildup, note: 'Counts carbon building up when the heater burns cool, and clearing when it burns hot. Off: no carbon buildup or alert.'}
 track_glow_plug_wear: {domain: switch, name: Track glow plug wear, note: 'Watches the glow plug''s resistance at each start for wear. Off: no wear alert; the readings are still taken.'}
 heat_mode: {domain: select, name: Heat mode, note: 'Heat at a fixed power level, or to a temperature.'}
-room_temperature_source: {domain: select, name: Room temperature source, note: 'The thermometer the thermostat goes by: the wired sensor, a Bluetooth thermometer, Home Assistant or the intake air (not precise: the heater''s own heat warms it). Only this one is used: with no reading from it, the room temperature is unknown.'}
+room_temperature_source: {domain: select, name: Room temperature source, note: 'The thermometer the thermostat goes by: the wired sensor, a Bluetooth thermometer, Home Assistant, the intake air (not precise: the heater''s own heat warms it) or the board''s web API. Only this one is used: with no reading from it, the room temperature is unknown.'}
 pump_size: {domain: number, name: Pump size, note: 'Fuel per pump stroke, marked on the pump: 0.022 mL on most heaters. Every fuel figure scales with it.'}
 tank_size: {domain: number, name: Tank size, note: 'How much the fuel tank holds, to estimate the fuel left. The lowest setting turns the estimate off.'}
 low_fuel_alert_at: {domain: number, name: Low fuel alert at, note: Alerts when the estimated fuel left falls to this. The lowest setting never alerts.}
@@ -28,6 +28,7 @@ home_assistant_temperature_offset: {domain: number, name: Home Assistant tempera
 bluetooth_thermometer_offset: {domain: number, name: Bluetooth thermometer offset, note: Added to the Bluetooth thermometer's readings.}
 wired_sensor_temperature_offset: {domain: number, name: Wired sensor temperature offset, note: Added to the room temperature from the wired sensor.}
 intake_air_temperature_offset: {domain: number, name: Intake air temperature offset, note: Added to the intake air temperature.}
+web_api_temperature_offset: {domain: number, name: Web API temperature offset, note: Added to the room temperature from the web API.}
 power: {domain: number, name: Power, note: 'The power the heater runs at in power level mode, and the fan''s in fan only.'}
 fuel_trim: {domain: number, name: Fuel trim, note: Adds or removes fuel at every power level. Less if the exhaust smokes; more if the flame goes out. 0 after a restart.}
 fan_trim: {domain: number, name: Fan trim, note: Adds or removes fan speed at every power level. More air burns cleaner; less is quieter. 0 after a restart.}

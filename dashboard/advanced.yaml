@@ -34,6 +34,7 @@ sections:
           - entity: $bluetooth_thermometer_offset
           - entity: $home_assistant_temperature_offset
           - entity: $intake_air_temperature_offset
+          - entity: $web_api_temperature_offset
 
       - type: heading
         heading: Other
