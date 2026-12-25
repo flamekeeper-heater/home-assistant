@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   ENTITIES, dashboard, exchangerModel, exchangerZones, fuelModel, fuelRangeText, plotPath,
-  choiceName, dialModel, dialStep, durationText, monoxideModel, numberStep, powerModel, rowShown,
+  choiceName, dialModel, dialStep, durationText, monoxideModel, numberStep, powerModel, powerPieces, roomText, rowShown,
 } from "../dist/flamekeeper-dashboard.js";
 
 const device = (id, name) => ({ id, name, manufacturer: "flamekeeper" });
@@ -257,4 +257,68 @@ test("Boost below target names the board's minutes, and says a value of its own 
   assert.equal(name, "Boost below target");
   assert.deepEqual(choices.map((c) => [c.name, c.value]), [["Off", 0], ["Slow", 60], ["Medium", 30], ["Fast", 15]]);
   assert.deepEqual([choiceName(choices, 30, "30 min"), choiceName(choices, 45, "45 min"), choiceName(choices, null, "")], ["Medium", "Custom (45 min)", "—"]);
+});
+
+const powerCard = {
+  entity: "sensor.p", state: "sensor.state", mode: "select.mode", target: "number.power", reason: "sensor.why", target_power: "sensor.target",
+  from_room: "sensor.room_part", from_boost: "sensor.boost_part", minimum: "number.min", climate: "climate.h", room: "sensor.room", pause: "switch.pause",
+  stop_above: "number.above", ramp_up: "number.up", ramp_down: "number.down",
+};
+const powerNow = (reason, { p = 24, target = 24, room = 3, boost = 16, at = 19.9, mode = "Temperature", state = "Heating", unit = "°C", set = 20 } = {}) => {
+  const h = climate("heat", {
+    "sensor.p": [p, "%"], "sensor.why": [reason], "sensor.target": [target, "%"], "sensor.room_part": [room, "%"], "sensor.boost_part": [boost, "%"],
+    "number.min": [5, "%"], "sensor.room": [at, unit], "switch.pause": ["on"], "number.above": [1.5, "°C"], "number.up": [20, "%/min"], "number.down": [0, "%/min"],
+    "sensor.state": [state], "select.mode": [mode],
+  }, unit);
+  h.states["climate.h"].attributes.temperature = set;
+  return powerModel(h, powerCard);
+};
+const names = (m) => m.legend.map(([text]) => text);
+
+test("the power card says how far the room is from the target, and what makes up the power", () => {
+  const near = powerNow("At target");
+  assert.deepEqual([near.value, near.words, near.target], ["24 %", "Room 0.1 °C below target", 24]);
+  assert.deepEqual(names(near), ["Minimum 5 %", "Thermostat +3 %", "Boost +16 %"]);
+  assert.deepEqual(names(powerNow("At target", { p: 8, target: 8, boost: 0 })), ["Minimum 5 %", "Thermostat +3 %"]); // a part of 0 is left out
+  assert.equal(powerNow("Ramping", { p: 23 }).words, "Room 0.1 °C below target"); // a boost moves the target 1 % at a time
+});
+
+test("what holds the thermostat's power stands in place of its parts", () => {
+  const most = powerNow("At maximum", { p: 50, target: 50, room: 45, boost: 0, at: 17 });
+  assert.deepEqual([most.words, most.line, most.legend], ["Room 3.0 °C below target", "At your maximum of 50 %", []]);
+  const least = powerNow("At minimum", { p: 5, target: 5, room: 0, boost: 0, at: 21.2, set: 20 });
+  assert.deepEqual([least.words, least.line], ["Room 1.2 °C above target", "At your minimum, pauses at 21.5 °C"]);
+  assert.equal(powerNow("At minimum", { at: 70, set: 68, unit: "°F" }).line, "At your minimum, pauses at 71 °F"); // the setting is in °C
+  const rising = powerNow("Ramping", { p: 20, target: 50 });
+  assert.deepEqual([rising.words, rising.line], ["Rising to 50 %", "Limited to 20 % per minute"]);
+  const easing = powerNow("Ramping", { p: 50, target: 24 });
+  assert.deepEqual([easing.words, easing.line, names(easing).length], ["Easing down to 24 %", "", 3]); // no limit on the way down
+  const blind = powerNow("No room temperature", { room: "unknown", boost: "unknown" });
+  assert.deepEqual([blind.words, blind.line, blind.pieces], ["No room temperature", "Running at the fallback power", []]);
+  assert.equal(powerNow("At target", { at: "unknown" }).words, "No room temperature"); // the reading is lost, the board still holds the last power
+});
+
+test("the heater's own reason wins, and power level mode is the user's", () => {
+  const hot = powerNow("Heat exchanger hot");
+  assert.deepEqual([hot.words, hot.line, hot.legend, hot.tone], ["Fuel trimmed: heat exchanger hot", "", [], "orange"]);
+  const own = powerNow("At target", { mode: "Power level", room: "unknown", boost: "unknown", p: 60, target: 60 });
+  assert.deepEqual([own.words, own.pieces, own.legend, own.tone], ["Set by you", [], [], "green"]);
+  assert.deepEqual([powerNow("Not heating", { p: 15, target: "unknown", state: "Fan only" }).value, powerNow("Lighting", { p: 0 }).value], ["Off", "Starting"]);
+});
+
+test("the bar's pieces add up to the running power, also above the target and while easing down", () => {
+  assert.deepEqual(powerPieces(24, { minimum: 5, room: 3, boost: 16 }), [[5, "minimum"], [3, "room"], [16, "heating"]]);
+  assert.deepEqual(powerPieces(12, { minimum: 5, room: -4, boost: 11 }), [[5, "minimum"], [7, "heating"]]);
+  assert.deepEqual(powerPieces(30, { minimum: 5, room: 3, boost: 0 }), [[5, "minimum"], [3, "room"], [22, "pale"]]);
+  assert.equal(roomText(withStates({}), 20.04, 20, "°C"), "Room at target");
+  assert.deepEqual([roomText(withStates({}), 20.05, 20, "°C"), roomText(withStates({}), 19.95, 20, "°C")], ["Room 0.1 °C above target", "Room 0.1 °C below target"]);
+});
+
+test("a board that gives no power reason keeps the older card and has no list of parts", () => {
+  const reg = registry("a", "h").filter((e) => !["Target power", "Power reason", "Power from thermostat", "Power from boost"].includes(e.original_name));
+  const out = dashboard({}, hass(device("a", "Van")), reg);
+  const card = out.views[0].sections.flatMap((s) => s.cards).find((c) => c.type === "custom:flamekeeper-power-card");
+  assert.ok(card && !("reason" in card));
+  assert.ok(!headings(out.views[1]).includes("Power now"));
+  assert.ok(!JSON.stringify(out).includes("undefined"));
 });

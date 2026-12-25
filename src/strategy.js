@@ -72,7 +72,8 @@ function row(source, ids, help) {
 function list(source, ids) {
   const { help, ...rest } = source;
   const rows = source.rows.map((r) => row(r, ids, help)).filter(Boolean);
-  return rows.length ? { ...fill({ ...rest, rows: [] }, ids), rows } : null;
+  const filled = fill({ ...rest, rows: [] }, ids);
+  return rows.length && !hasMissing(filled) ? { ...filled, rows } : null;
 }
 
 /** A card with its ids filled in; null when the heater lacks an entity it needs. */

@@ -25,6 +25,8 @@ sections:
         plain: true
         rows:
           - {entity: $power_demand, name: Power}
+          - {entity: $target_power}
+          - {entity: $power_reason}
           - {entity: $fuel_rate}
           - {entity: $fuel_used_this_run}
           - {entity: $glow_plug_power_measured, name: Glow plug power}
@@ -40,6 +42,22 @@ sections:
 
   - type: grid
     cards:
+      # What makes up the thermostat's power, while it does.
+      - type: custom:flamekeeper-list-card
+        title: Power now
+        icon: mdi:speedometer
+        tone: heating
+        plain: true
+        rows:
+          - {entity: $thermostat_min_power, name: Minimum power, dot: minimum}
+          - {entity: $power_from_thermostat, name: Thermostat, dot: room, signed: true}
+          - {entity: $power_from_boost, name: Boost below target, dot: heating, signed: true}
+          - {entity: $target_power}
+        grid_options: {columns: full, rows: auto}
+        visibility:
+          - condition: state
+            entity: $power_from_thermostat
+            state_not: [unavailable, unknown]
       - type: custom:flamekeeper-list-card
         title: Upkeep
         icon: mdi:wrench-outline

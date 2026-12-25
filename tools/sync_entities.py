@@ -129,9 +129,9 @@ def states_used():
 
     for view in sorted(VIEWS.glob("*.yaml")):
         walk(yaml.safe_load(view.read_text()), view.name)
-    for path, name in ((CARDS, "STATE_TONES"), (DIAL, "DIAL_STATES")):
+    for path, name in ((CARDS, "STATE_TONES"), (CARDS, "POWER_WHY"), (DIAL, "DIAL_STATES")):
         block = re.search(name + r" = \{(.*?)\};", path.read_text(), re.S)
-        for word in re.findall(r'(?:"([^"]+)"|(\w+)):\s*"\w+"', block.group(1)):
+        for word in re.findall(r'(?:"([^"]+)"|(\w+)):\s*(?:"\w+"|\[)', block.group(1)):
             used.setdefault(word[0] or word[1], path.name)
     return {word: where for word, where in used.items() if word not in OWN_STATES}
 

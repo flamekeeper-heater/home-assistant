@@ -27,6 +27,7 @@ const LIST_CSS = `
   .said { color: var(--secondary-text-color); text-align: right; font-variant-numeric: tabular-nums; }
   .row button.said { padding: 4px 0; }
   .row.do .name { color: var(--i-heating); font-weight: 600; }
+  .dot { flex: none; width: 9px; height: 9px; border-radius: 50%; }
   .choices .row { border-top: 0; min-height: 40px; padding: 6px 0; }
   .fold ha-icon, .chevron { color: var(--secondary-text-color); --mdc-icon-size: 22px; }
   .fold .name { font-weight: 500; }
@@ -238,7 +239,7 @@ class FlamekeeperRows extends FlamekeeperCard {
       return `<div class="row">${label}<span class="said">${escapeHtml(choiceName(r.choices, value, this.words(id, value)))}</span>
         <div class="wide choices" role="radiogroup" aria-label="${title}">${r.choices.map((c, i) => choice("set", id, i, c.value, c.name, c.value === value, off)).join("")}</div>${help}</div>`;
     }
-    if (kind === "number") {
+    if (kind === "number" && !r.dot) {
       const value = live ? this.value(id) : null, limits = live ? state.attributes : { min: 0, max: 0, step: 1 };
       const step = (way, name) => `<button data-do="step" data-id="${id}" data-way="${way}" data-focus="${id}${way}" aria-label="${name} ${title}"${numberStep(value, limits, way) === null ? " disabled" : ""}><ha-icon icon="mdi:${way < 0 ? "minus" : "plus"}"></ha-icon></button>`;
       const said = this._typing === id
@@ -257,7 +258,11 @@ class FlamekeeperRows extends FlamekeeperCard {
       const percent = Math.min(100, Math.max(0, number(hass, id) ?? 0));
       return `<div class="row">${label}<span class="said">${escapeHtml(stateText(hass, id))}</span><div class="scale wide"><div class="bar"><i style="width:${percent}%;background:var(--t-heating);border-radius:4px"></i></div></div></div>`;
     }
-    return `<button class="row" data-do="more" data-id="${id}" data-focus="${id}">${label}<span class="said">${escapeHtml(stateText(hass, id))}</span>${help}</button>`;
+    // `dot`: the colour of this part in the Power card's bar; `signed`: with its + or −.
+    const dot = r.dot ? `<i class="dot" style="background:var(--t-${r.dot})"></i>` : "";
+    const value = r.signed ? number(hass, id) : null;
+    const said = value === null ? stateText(hass, id) : signed(hass, value);
+    return `<button class="row" data-do="more" data-id="${id}" data-focus="${id}">${dot}${label}<span class="said">${escapeHtml(said)}</span>${help}</button>`;
   }
 }
 

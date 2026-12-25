@@ -81,9 +81,9 @@ glow_plug_voltage: {domain: sensor, name: Glow plug voltage, note: The glow plug
 glow_plug_current: {domain: sensor, name: Glow plug current, note: The glow plug's current.}
 fan_voltage: {domain: sensor, name: Fan voltage, note: The fan's voltage.}
 power_demand: {domain: sensor, name: Power demand, note: The power the heater is burning at.}
-target_power: {domain: sensor, name: Target power}
-power_from_thermostat: {domain: sensor, name: Power from thermostat}
-power_from_boost: {domain: sensor, name: Power from boost}
+target_power: {domain: sensor, name: Target power, note: 'The power the heater heads for, in %; unknown when there is none (off, priming).'}
+power_from_thermostat: {domain: sensor, name: Power from thermostat, note: 'The part of the target power that comes from the room temperature: below 0 above the target. Unknown while the thermostat does not make the power.'}
+power_from_boost: {domain: sensor, name: Power from boost, note: 'The part of the target power that comes from Boost below target. Unknown while the thermostat does not make the power.'}
 altitude: {domain: sensor, name: Altitude, note: The altitude the altitude fuel trim goes by.}
 priming_time_left: {domain: sensor, name: Priming time left, note: Seconds left while the fuel pump is priming; 0 otherwise.}
 carbon_monoxide: {domain: sensor, name: Carbon monoxide, note: 'Carbon monoxide at the board, on a board with the sensor.'}
@@ -98,7 +98,7 @@ controller_status: {domain: sensor, name: Controller status, note: 'What the boa
 setup: {domain: sensor, name: Setup, note: '"Set up", or what is still to be set before the heater may start.'}
 fault: {domain: sensor, name: Fault, note: 'The heater''s fault, or "None".'}
 fault_reason: {domain: sensor, name: Fault reason, note: 'Why the last run stopped by itself, or "None".'}
-power_reason: {domain: sensor, name: Power reason}
+power_reason: {domain: sensor, name: Power reason, note: 'Why the power is what it is: the thermostat (At target, At maximum, At minimum, No room temperature), Ramping, or what the heater does or holds it by.'}
 co_sensor: {domain: sensor, name: CO sensor, note: The carbon monoxide sensor's state; "Not installed" on a board without one.}
 run_started_by: {domain: sensor, name: Run started by, note: 'What started this heat run (Home Assistant, Phone, Timer, Frost protection, A wired input, and so on); "Check up", "Fan only" or "Priming" for a run with no heat; "Not running" when off.'}
 alerts: {domain: sensor, name: Alerts, note: 'The alerts raised, as a list ("Fuel low", "Battery low", and so on), or "None". The alert notification blueprint watches this.'}

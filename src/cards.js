@@ -32,12 +32,12 @@ const TICK_GAP = 0.08;
 const TONES = `
   :host { --t-off: #8e8881; --t-starting: #b47e12; --t-heating: #de650f; --t-fan: #2b92bf; --t-cooling: #7a6ee0; --t-priming: #8c6d4a; --t-fault: #c0161f;
     --i-off: #625e58; --i-starting: #7d570c; --i-heating: #9c4105; --i-fan: #1e6584; --i-cooling: #584cbc; --i-priming: #6b5136; --i-fault: #a9131b;
-    --t-fuel: #ab830b; --t-glow: #b23f78; --t-green: #4a9954; --t-amber: #a86400; --t-red: #bf2a22; --t-grey: #6b6863;
+    --t-fuel: #ab830b; --t-glow: #b23f78; --t-green: #4a9954; --t-amber: #a86400; --t-red: #bf2a22; --t-grey: #6b6863; --t-orange: #b8600a; --t-minimum: #8e8e93; --t-room: #378cdf;
     --live: #17692f; --on: #fff; --caution: #855400; --caution-wash: rgba(255,176,0,.16); --fault-wash: rgba(200,22,31,.07);
     --track: rgba(120,110,100,.16); --hair: var(--divider-color, rgba(0,0,0,.12)); }
   :host(.dark) { --t-off: #9a958e; --t-starting: #e8a317; --t-heating: #f0731a; --t-fan: #2f9fd0; --t-priming: #b08a5e; --t-fault: #ff7067;
     --i-off: #aaa59d; --i-starting: #f2b84a; --i-heating: #ffa348; --i-fan: #5cb6e0; --i-cooling: #9d95e8; --i-priming: #c9a27a; --i-fault: #ff7067;
-    --t-fuel: #f2c230; --t-glow: #e07aa8; --t-green: #4fa45a; --t-amber: #f29e22; --t-red: #e5564e; --t-grey: #a5a19b;
+    --t-fuel: #f2c230; --t-glow: #e07aa8; --t-green: #4fa45a; --t-amber: #f29e22; --t-red: #e5564e; --t-grey: #a5a19b; --t-orange: #f0952a; --t-room: #3b8fe0;
     --live: #4fa45a; --on: #1b1a18; --caution: #ffc857; --caution-wash: rgba(255,180,20,.13); --fault-wash: rgba(255,80,70,.14);
     --track: rgba(255,244,230,.12); }`;
 
@@ -70,6 +70,12 @@ const STYLE = `${TONES}
   .foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
   .pill { flex: none; border: 0; border-radius: 999px; min-height: 36px; padding: 6px 16px; font-size: 14px; font-weight: 600;
     background: var(--track); }
+  .fill { display: flex; height: 100%; border-radius: 4px; overflow: hidden; }
+  .why { font-size: 14px; color: var(--primary-text-color); }
+  .foot.sub span:last-child:not(:first-child) { flex: none; }
+  .made { display: flex; flex-wrap: wrap; gap: 0 12px; min-height: 18px; margin-top: 4px; }
+  .made span { white-space: nowrap; }
+  .made i { display: inline-block; width: 9px; height: 9px; border-radius: 50%; margin-right: 6px; }
   .cells { display: flex; justify-content: space-between; gap: 12px; margin-top: 8px; }
   .cells div:last-child:not(:first-child) { text-align: right; }
   .cells b { display: block; font-weight: 600; font-size: 14px; line-height: 20px; }
@@ -316,8 +322,94 @@ export function monoxideModel(hass, config) {
   };
 }
 
-/** The running power, and in power level mode the power set, as the web page's Power card. */
+// Why the running power is, or is not, the target power: the board's word, then the web page's words and
+// their colour. `#` is the target power.
+const POWER_WHY = {
+  "At target": ["At target", "green"], "Not heating": ["Not heating", "off"], Starting: ["Starting: self-test and preheat", "priming"],
+  Lighting: ["Lighting at the ignition power", "priming"], "Clearing the burner": ["Clearing the burner before the next try", "priming"],
+  "Warming up": ["Warming up to #", "heating"], Ramping: ["Rising to #", "heating"],
+  "Fan behind": ["Fuel held back: the fan is behind", "orange"], "Heat exchanger hot": ["Fuel trimmed: heat exchanger hot", "orange"],
+  "Board hot": ["Held down: the board is hot", "orange"], "Supply current limit": ["Held down: supply current at its limit", "orange"],
+  Stopping: ["Stopping: flame burning out, then cooling down", "cooling"], Fault: ["Stopped by a fault", "red"],
+  "Paused: warm enough": ["Paused: the room is warm enough", "fan"],
+};
+const POWER_STEP = { Starting: "Starting", Lighting: "Starting", "Clearing the burner": "Starting", Stopping: "Stopping", Fault: "Stopped", "Paused: warm enough": "Paused" };
+const signed = (hass, value) => `${value > 0 ? "+" : value < 0 ? "−" : ""}${formatNumber(hass, Math.abs(value))} %`;
+
+/** "Room 0.1 °C below target", to 0.1 in °F too; "" with no room temperature or no target. */
+export function roomText(hass, room, target, unit) {
+  if (room === null || target === null) return "";
+  // Half a tenth rounds away from 0, the same above and below.
+  const off = Math.round(Number((Math.abs(target - room) * 10).toFixed(6))) / 10;
+  return off ? `Room ${formatNumber(hass, off, 1)} ${unit} ${room < target ? "below" : "above"} target` : "Room at target";
+}
+
+/**
+ * The bar in pieces up to the running power: [percent, tone]. A thermostat part below 0 shortens the boost's
+ * piece; what is above the parts, while the power eases down, is pale.
+ */
+export function powerPieces(running, { minimum, room, boost }) {
+  let left = running;
+  return [[minimum, "minimum"], [room, "room"], [boost + Math.min(0, room), "heating"], [100, "pale"]].map(([percent, tone]) => {
+    const size = Math.max(0, Math.min(percent, left));
+    left -= size;
+    return [size, tone];
+  }).filter(([size]) => size > 0);
+}
+
+/**
+ * The Power card. From a board that says why (`reason`): its words, as the apps and the web page have them,
+ * and in temperature mode what makes up the power, or what holds it. From an older one: the running power,
+ * and in power level mode the power set.
+ */
 export function powerModel(hass, config) {
+  const said = (id) => (id && hass.states[id] && hass.states[id].state) || "";
+  const running = number(hass, config.entity), reason = said(config.reason);
+  if (!reason || running === null || reason === "unavailable" || reason === "unknown") return olderPowerModel(hass, config);
+
+  const target = number(hass, config.target_power), room = number(hass, config.from_room), boost = number(hass, config.from_boost);
+  const minimum = number(hass, config.minimum);
+  const parts = room !== null && boost !== null && minimum !== null && target !== null ? { minimum, room, boost } : null;
+  const near = target !== null && Math.abs(running - target) < 2;
+  // At the thermostat's power, or within 1 % of it on its way: no reason of the heater's own.
+  const settled = ["At target", "At maximum", "At minimum"].includes(reason) || (reason === "Ramping" && near);
+  const percent = (value) => `${formatNumber(hass, value)} %`;
+  const climate = hass.states[config.climate], unit = (hass.config && hass.config.unit_system.temperature) || "°C";
+  const set = climate && Number.isFinite(climate.attributes.temperature) ? climate.attributes.temperature : null;
+
+  let [words, tone] = POWER_WHY[reason] || [`Running at ${percent(running)}`, "off"];
+  if (reason === "Ramping" && target !== null && running > target) words = "Easing down to #";
+  if (reason === "No room temperature" || (parts && settled && number(hass, config.room) === null)) [words, tone] = ["No room temperature", "orange"];
+  else if (parts && settled) [words, tone] = [roomText(hass, number(hass, config.room), set, unit) || "At target", "heating"];
+  else if (reason === "At target" && said(config.mode) === "Power level" && said(config.state) === "Heating") words = "Set by you";
+
+  let line = "", legend = [];
+  const ramp = parts && reason === "Ramping" && !near ? number(hass, running > target ? config.ramp_down : config.ramp_up) : null;
+  if (reason === "No room temperature") line = "Running at the fallback power";
+  else if (ramp > 0) line = `Limited to ${percent(ramp)} per minute`;
+  else if (parts && reason === "At maximum") line = `At your maximum of ${percent(target)}`;
+  else if (parts && reason === "At minimum") {
+    const above = said(config.pause) === "on" ? number(hass, config.stop_above) : null;
+    line = "At your minimum";
+    if (above !== null && set !== null) {
+      // The setting is a difference in °C.
+      const at = set + (unit === "°F" && unitOf(hass, config.stop_above) !== "°F" ? above * 1.8 : above);
+      line += `, pauses at ${formatNumber(hass, at, unit === "°F" ? 0 : 1)} ${unit}`;
+    }
+  } else if (parts && (settled || reason === "Ramping")) {
+    legend = [[`Minimum ${percent(minimum)}`, "minimum"]];
+    if (room) legend.push([`Thermostat ${signed(hass, room)}`, "room"]);
+    if (boost) legend.push([`Boost ${signed(hass, boost)}`, "heating"]);
+  }
+  const off = reason === "Not heating";
+  return {
+    value: off ? "Off" : running > 0 ? percent(running) : POWER_STEP[reason] || percent(0),
+    level: off ? 0 : Math.min(100, running), pieces: parts && !off ? powerPieces(running, parts) : [],
+    target: off ? null : target, tone, words: words.replace("#", target === null ? "" : percent(target)).trim(), line, legend, reasoned: true,
+  };
+}
+
+function olderPowerModel(hass, config) {
   const state = (hass.states[config.state] || {}).state;
   const running = number(hass, config.entity);
   const byPower = config.mode && (hass.states[config.mode] || {}).state === "Power level";
@@ -328,9 +420,10 @@ export function powerModel(hass, config) {
   const idle = !heating;  // in fan only the board gives the fan's power here
   return {
     value: running === null ? "—" : idle ? ({ Starting: "Starting", Stopping: "Stopping", Paused: "Paused" }[state] || "Off") : `${formatNumber(hass, running)} %`,
-    level: idle ? 0 : Math.min(100, running), target,
+    level: idle ? 0 : Math.min(100, running), pieces: [], target,
     tone: heating ? (target !== null && Math.abs(target - running) <= 1 ? "green" : "heating") : state === "Starting" ? "priming" : state === "Paused" ? "fan" : state === "Stopping" || state === "Cooling down" ? "cooling" : "off",
     words: word || (heating ? (byPower ? (target !== null && Math.abs(target - running) <= 1 ? "At target" : "On its way to the target") : "Set by the thermostat") : ""),
+    line: "", legend: [], reasoned: false,
   };
 }
 
@@ -455,18 +548,25 @@ class FlamekeeperFuelCard extends FlamekeeperCard {
   }
 }
 
-/** The running power on its bar, with the power set as a mark. */
+/** The running power on its bar with the target as a mark, why it is what it is, and what makes it up. */
 class FlamekeeperPowerCard extends FlamekeeperCard {
   watched(config) {
-    return [config.entity, config.state, config.mode, config.target];
+    return ["entity", "state", "mode", "target", "reason", "target_power", "from_room", "from_boost", "minimum", "climate", "room", "pause",
+      "stop_above", "ramp_up", "ramp_down"].map((key) => config[key]);
   }
 
   draw(hass, config) {
     const m = powerModel(hass, config);
     const name = config.name || "Power";
-    return frame(`${name}: ${m.value}. ${m.words}`, `var(--i-${m.tone}, var(--t-${m.tone}))`, `${head("mdi:speedometer", name, m.value, m.tone === "off" ? "" : "var(--tint)")}
-      <div class="scale"><div class="bar"><i style="width:${m.level}%;background:var(--t-${m.tone});border-radius:4px"></i></div>${m.target === null ? "" : `<div class="marker" style="${place(m.target)}"></div>`}</div>
-      <div class="foot sub"><span>${m.words}</span>${m.target === null ? "" : `<span>Target ${formatNumber(hass, m.target)} %</span>`}</div>`);
+    const bar = m.pieces.length
+      ? `<div class="fill" style="width:${m.level}%">${m.pieces.map(([size, tone]) => `<i style="flex:${size};background:${tone === "pale" ? "color-mix(in srgb, var(--t-heating) 35%, transparent)" : `var(--t-${tone})`}"></i>`).join("")}</div>`
+      : `<i style="width:${m.level}%;background:var(--t-${m.tone});border-radius:4px"></i>`;
+    // Its place is kept while it says nothing, so the card keeps its height.
+    const line = !m.reasoned ? "" : `<div class="sub made">${m.legend.length ? m.legend.map(([text, tone]) => `<span><i style="background:var(--t-${tone})"></i>${text}</span>`).join("") : m.line}</div>`;
+    const said = [m.words, m.legend.map(([text]) => text).join(", ") || m.line].filter(Boolean).join(". ");
+    return frame(`${name}: ${m.value}. ${said}`, `var(--i-${m.tone}, var(--t-${m.tone}))`, `${head("mdi:speedometer", name, m.value, m.tone === "off" ? "" : "var(--tint)")}
+      <div class="scale"><div class="bar">${bar}</div>${m.target === null ? "" : `<div class="marker" style="${place(m.target)}"></div>`}</div>
+      <div class="foot sub"><span${m.reasoned ? ' class="why"' : ""}>${m.words}</span>${m.target === null ? "" : `<span>Target ${formatNumber(hass, m.target)} %</span>`}</div>${line}`);
   }
 }
 

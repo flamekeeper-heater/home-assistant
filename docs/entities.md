@@ -118,9 +118,9 @@ Home Assistant puts the heater's name in front and builds the entity id from bot
 | Glow plug current | The glow plug's current. |
 | Fan voltage | The fan's voltage. |
 | Power demand | The power the heater is burning at. |
-| Target power |  |
-| Power from thermostat |  |
-| Power from boost |  |
+| Target power | The power the heater heads for, in %; unknown when there is none (off, priming). |
+| Power from thermostat | The part of the target power that comes from the room temperature: below 0 above the target. Unknown while the thermostat does not make the power. |
+| Power from boost | The part of the target power that comes from Boost below target. Unknown while the thermostat does not make the power. |
 | Altitude | The altitude the altitude fuel trim goes by. |
 | Priming time left | Seconds left while the fuel pump is priming; 0 otherwise. |
 | Carbon monoxide | Carbon monoxide at the board, on a board with the sensor. |
@@ -135,7 +135,7 @@ Home Assistant puts the heater's name in front and builds the entity id from bot
 | Setup | "Set up", or what is still to be set before the heater may start. |
 | Fault | The heater's fault, or "None". |
 | Fault reason | Why the last run stopped by itself, or "None". |
-| Power reason |  |
+| Power reason | Why the power is what it is: the thermostat (At target, At maximum, At minimum, No room temperature), Ramping, or what the heater does or holds it by. |
 | CO sensor | The carbon monoxide sensor's state; "Not installed" on a board without one. |
 | Run started by | What started this heat run (Home Assistant, Phone, Timer, Frost protection, A wired input, and so on); "Check up", "Fan only" or "Priming" for a run with no heat; "Not running" when off. |
 | Alerts | The alerts raised, as a list ("Fuel low", "Battery low", and so on), or "None". The alert notification blueprint watches this. |

@@ -101,6 +101,18 @@ sections:
         state: $run_state
         mode: $?heat_mode
         target: $?power
+        # From a board that says why: the reason, the parts of the power and the settings its words name.
+        reason: $?power_reason
+        target_power: $?target_power
+        from_room: $?power_from_thermostat
+        from_boost: $?power_from_boost
+        minimum: $?thermostat_min_power
+        climate: $?heater
+        room: $?room_temperature
+        pause: $?pause_when_warm
+        stop_above: $?thermostat_stop_above_target
+        ramp_up: $?thermostat_ramp_up_per_minute
+        ramp_down: $?thermostat_ramp_down_per_minute
         grid_options: {columns: full, rows: auto}
       - type: custom:flamekeeper-reading-card
         entity: $fuel_pump_rate
