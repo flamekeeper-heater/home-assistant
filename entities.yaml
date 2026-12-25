@@ -33,7 +33,7 @@ power: {domain: number, name: Power, note: 'The power the heater runs at in powe
 fuel_trim: {domain: number, name: Fuel trim, note: Adds or removes fuel at every power level. Less if the exhaust smokes; more if the flame goes out. 0 after a restart.}
 fan_trim: {domain: number, name: Fan trim, note: Adds or removes fan speed at every power level. More air burns cleaner; less is quieter. 0 after a restart.}
 thermostat_band: {domain: number, name: Thermostat band, note: How far below the target the room must be for full power. Smaller reacts harder; larger is gentler.}
-thermostat_catch_up_time: {domain: number, name: Thermostat catch-up time, note: 'Below target, adds as much power again as the gap gives in this time. Shorter catches up faster, may overshoot; 0: off.'}
+thermostat_catch_up_time: {domain: number, name: Thermostat catch-up time, note: 'Adds power little by little while the room stays below the target. 60 is slow, 30 medium, 15 fast; 0: off.'}
 thermostat_min_power: {domain: number, name: Thermostat min power, note: The least power the thermostat asks for. Higher keeps the heater cleaner; lower holds a mild room more evenly.}
 thermostat_max_power: {domain: number, name: Thermostat max power, note: 'The most power the heater runs at in temperature mode. Lower is quieter and uses less fuel, but warms slower.'}
 thermostat_ramp_up_per_minute: {domain: number, name: Thermostat ramp up per minute, note: 'How fast the thermostat may raise power, per minute. Slower is gentler on the heater; the lowest setting is no limit.'}

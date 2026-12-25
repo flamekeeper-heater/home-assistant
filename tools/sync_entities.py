@@ -48,6 +48,9 @@ DOMAINS = {
 # States Home Assistant itself writes: the climate's modes, and an entity with no value.
 OWN_STATES = {"unavailable", "unknown", "off", "heat", "fan_only"}
 
+# Entities that keep a name of their own: the board setting's name -> the entity's.
+ENTITY_NAMES = {"Boost below target": "Thermostat catch-up time"}
+
 
 class Loader(yaml.SafeLoader):
     pass
@@ -93,10 +96,10 @@ def firmware(args):
 
 
 def helps(source):
-    """name -> help text of every board setting in the firmware's tuning.cpp."""
+    """entity name -> help text of every board setting in the firmware's tuning.cpp."""
     text = Path(source).read_text()
     found = re.findall(r'"([^"]+)",\s*G::\w+,\s*L::\w+\},\s*((?:"(?:[^"\\]|\\.)*"\s*)+)\}', text)
-    return {name: "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', parts)) for name, parts in found}
+    return {ENTITY_NAMES.get(name, name): "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', parts)) for name, parts in found}
 
 
 def keys_used():

@@ -55,7 +55,7 @@ Home Assistant puts the heater's name in front and builds the entity id from bot
 | Fuel trim | Adds or removes fuel at every power level. Less if the exhaust smokes; more if the flame goes out. 0 after a restart. |
 | Fan trim | Adds or removes fan speed at every power level. More air burns cleaner; less is quieter. 0 after a restart. |
 | Thermostat band | How far below the target the room must be for full power. Smaller reacts harder; larger is gentler. |
-| Thermostat catch-up time | Below target, adds as much power again as the gap gives in this time. Shorter catches up faster, may overshoot; 0: off. |
+| Thermostat catch-up time | Adds power little by little while the room stays below the target. 60 is slow, 30 medium, 15 fast; 0: off. |
 | Thermostat min power | The least power the thermostat asks for. Higher keeps the heater cleaner; lower holds a mild room more evenly. |
 | Thermostat max power | The most power the heater runs at in temperature mode. Lower is quieter and uses less fuel, but warms slower. |
 | Thermostat ramp up per minute | How fast the thermostat may raise power, per minute. Slower is gentler on the heater; the lowest setting is no limit. |
