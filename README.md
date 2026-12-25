@@ -40,6 +40,12 @@ Four pages for one heater:
 
 The cards are the plugin's own, in its one file, in the colours of a light or a dark theme.
 
+![The Settings page: the categories beside the open page](design/mockups/settings.png)
+
+![On a phone: Overview, Settings, and a settings page in the dark theme](design/mockups/phone.png)
+
+![The Overview page in the dark theme](design/mockups/overview-dark.png)
+
 It finds the heater's entities by itself, whatever the heater or its entities were renamed to, and
 leaves out what a board does not have. An update of the plugin updates the dashboard, and the dashboard
 works with a board on any 1.x firmware. It needs Home Assistant 2026.11 or newer, and the board added to Home Assistant (see [Before you start](#before-you-start)).
