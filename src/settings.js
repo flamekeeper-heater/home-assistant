@@ -27,6 +27,7 @@ const LIST_CSS = `
   .said { color: var(--secondary-text-color); text-align: right; font-variant-numeric: tabular-nums; }
   .row button.said { padding: 4px 0; }
   .row.do .name { color: var(--i-heating); font-weight: 600; }
+  .choices .row { border-top: 0; min-height: 40px; padding: 6px 0; }
   .fold ha-icon, .chevron { color: var(--secondary-text-color); --mdc-icon-size: 22px; }
   .fold .name { font-weight: 500; }
   .switch { flex: none; position: relative; width: 52px; height: 32px; border: 0; border-radius: 16px; padding: 0; background: var(--t-off); transition: background .15s; }
@@ -63,6 +64,17 @@ export function numberStep(value, { min, max, step }, way) {
 /** Whether a row shows now: `when: {entity, state}`, one state or a list; an unknown entity hides nothing. */
 export const rowShown = (hass, row) => !row.when || !row.when.entity || !hass.states[row.when.entity]
   || [].concat(row.when.state).includes(hass.states[row.when.entity].state);
+
+/** A number shown as named choices ([{name, value}]): the name of its value, or "Custom (45 min)". */
+export function choiceName(choices, value, words) {
+  if (value === null) return "—";
+  const found = choices.find((c) => c.value === value);
+  return found ? found.name : `Custom (${words})`;
+}
+
+/** One of a list of choices, with a check on the one in use. */
+const choice = (what, id, i, option, name, on, off) => `<button class="row" role="radio" aria-checked="${on}" data-do="${what}" data-id="${id}" data-focus="${id}-${i}" data-option="${escapeHtml(option)}"${off}>
+  <span class="check">${on ? '<ha-icon icon="mdi:check"></ha-icon>' : ""}</span><span class="name">${escapeHtml(name)}</span></button>`;
 
 class FlamekeeperRows extends FlamekeeperCard {
   css = LIST_CSS;
@@ -171,6 +183,7 @@ class FlamekeeperRows extends FlamekeeperCard {
     else if (what === "toggle") this.send("switch", at.getAttribute("aria-checked") === "true" ? "turn_off" : "turn_on", id);
     else if (what === "press") press(this._hass, id, ask);
     else if (what === "choose") this.send("select", "select_option", id, { option });
+    else if (what === "set") this.number(id, Number(option), 0);
     else if (what === "more") this.moreInfo(id);
     else if (what === "fold") { this._open[key] = !this._open[key]; this.redraw(); }
     else if (what === "view") {
@@ -213,13 +226,17 @@ class FlamekeeperRows extends FlamekeeperCard {
       const options = (state && state.attributes.options) || [];
       const said = (option) => (hass.formatEntityState && state ? hass.formatEntityState(state, option) : option);
       if (r.choices) {
-        return options.map((o, i) => `<button class="row" role="radio" aria-checked="${o === state.state}" data-do="choose" data-id="${id}" data-focus="${id}-${i}" data-option="${escapeHtml(o)}"${off}>
-          <span class="check">${o === state.state ? '<ha-icon icon="mdi:check"></ha-icon>' : ""}</span><span class="name">${escapeHtml(said(o))}</span></button>`).join("");
+        return options.map((o, i) => choice("choose", id, i, o, said(o), o === state.state, off)).join("");
       }
       return `<div class="row">${label}<select data-kind="select" data-id="${id}" aria-label="${title}"${off}>${options.map((o) => `<option value="${escapeHtml(o)}"${o === state.state ? " selected" : ""}>${escapeHtml(said(o))}</option>`).join("")}</select>${help}</div>`;
     }
     if (kind === "text") {
       return `<div class="row">${label}<input class="wide" type="text" data-kind="text" data-id="${id}" aria-label="${title}" autocomplete="off" autocapitalize="off" spellcheck="false" value="${escapeHtml(live && state.state !== "unknown" ? state.state : "")}"${off}>${help}</div>`;
+    }
+    if (kind === "number" && r.choices) {
+      const value = live ? this.value(id) : null;
+      return `<div class="row">${label}<span class="said">${escapeHtml(choiceName(r.choices, value, this.words(id, value)))}</span>
+        <div class="wide choices" role="radiogroup" aria-label="${title}">${r.choices.map((c, i) => choice("set", id, i, c.value, c.name, c.value === value, off)).join("")}</div>${help}</div>`;
     }
     if (kind === "number") {
       const value = live ? this.value(id) : null, limits = live ? state.attributes : { min: 0, max: 0, step: 1 };

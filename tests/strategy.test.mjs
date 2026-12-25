@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   ENTITIES, dashboard, exchangerModel, exchangerZones, fuelModel, fuelRangeText, plotPath,
-  dialModel, dialStep, durationText, monoxideModel, numberStep, powerModel, rowShown,
+  choiceName, dialModel, dialStep, durationText, monoxideModel, numberStep, powerModel, rowShown,
 } from "../dist/flamekeeper-dashboard.js";
 
 const device = (id, name) => ({ id, name, manufacturer: "flamekeeper" });
@@ -249,4 +249,12 @@ test("a row shows by its condition, and also when its condition's entity is unkn
 
 test("a long time is said in hours or days", () => {
   assert.deepEqual([durationText(11100), durationText(154321)], ["3 h 5 min", "1 d 18 h"]);
+});
+
+test("Boost below target names the board's minutes, and says a value of its own as custom", () => {
+  const cards = dashboard({}, hass(device("a", "Van")), registry("a", "h")).views[3].sections.flatMap((s) => s.cards);
+  const { choices, name } = cards.flatMap((c) => c.rows || []).find((r) => r.entity === "number.h_thermostat_catch_up_time");
+  assert.equal(name, "Boost below target");
+  assert.deepEqual(choices.map((c) => [c.name, c.value]), [["Off", 0], ["Slow", 60], ["Medium", 30], ["Fast", 15]]);
+  assert.deepEqual([choiceName(choices, 30, "30 min"), choiceName(choices, 45, "45 min"), choiceName(choices, null, "")], ["Medium", "Custom (45 min)", "—"]);
 });

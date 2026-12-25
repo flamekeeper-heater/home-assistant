@@ -13,7 +13,11 @@ sections:
         help: true
         rows:
           - {entity: $thermostat_band}
-          - {entity: $thermostat_catch_up_time}
+          # Minutes on the board; the app's name, choices and words.
+          - entity: $thermostat_catch_up_time
+            name: Boost below target
+            choices: [{name: "Off", value: 0}, {name: Slow, value: 60}, {name: Medium, value: 30}, {name: Fast, value: 15}]
+            help: Adds power little by little while the room stays below the target. Fast gets there sooner but may overshoot a little.
           - {entity: $thermostat_min_power}
           - {entity: $thermostat_ramp_up_per_minute}
           - {entity: $thermostat_ramp_down_per_minute}
