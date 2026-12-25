@@ -322,3 +322,11 @@ test("a board that gives no power reason keeps the older card and has no list of
   assert.ok(!headings(out.views[1]).includes("Power now"));
   assert.ok(!JSON.stringify(out).includes("undefined"));
 });
+
+test("the warm-up shows its own power, and says what comes after it", () => {
+  const next = (over) => { const m = powerNow("Warming up", { p: 60, target: 21, ...over }); return [m.value, m.words, m.line, m.target, m.pieces.length, m.legend.length, m.tone]; };
+  assert.deepEqual(next({}), ["60 %", "Warming up", "Then the thermostat sets 21 %", null, 0, 0, "heating"]);
+  const blind = { room: "unknown", boost: "unknown" };
+  assert.equal(next({ ...blind, target: 10 })[2], "Then the fallback power of 10 %");
+  assert.equal(next({ ...blind, target: 40, mode: "Power level" })[2], "Then your 40 %");
+});

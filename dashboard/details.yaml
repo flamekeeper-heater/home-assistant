@@ -58,6 +58,10 @@ sections:
           - condition: state
             entity: $power_from_thermostat
             state_not: [unavailable, unknown]
+          # The warm-up runs at a power of its own.
+          - condition: state
+            entity: $power_reason
+            state_not: Warming up
       - type: custom:flamekeeper-list-card
         title: Upkeep
         icon: mdi:wrench-outline

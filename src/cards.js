@@ -327,7 +327,7 @@ export function monoxideModel(hass, config) {
 const POWER_WHY = {
   "At target": ["At target", "green"], "Not heating": ["Not heating", "off"], Starting: ["Starting: self-test and preheat", "priming"],
   Lighting: ["Lighting at the ignition power", "priming"], "Clearing the burner": ["Clearing the burner before the next try", "priming"],
-  "Warming up": ["Warming up to #", "heating"], Ramping: ["Rising to #", "heating"],
+  "Warming up": ["Warming up", "heating"], Ramping: ["Rising to #", "heating"],
   "Fan behind": ["Fuel held back: the fan is behind", "orange"], "Heat exchanger hot": ["Fuel trimmed: heat exchanger hot", "orange"],
   "Board hot": ["Held down: the board is hot", "orange"], "Supply current limit": ["Held down: supply current at its limit", "orange"],
   Stopping: ["Stopping: flame burning out, then cooling down", "cooling"], Fault: ["Stopped by a fault", "red"],
@@ -401,11 +401,17 @@ export function powerModel(hass, config) {
     if (room) legend.push([`Thermostat ${signed(hass, room)}`, "room"]);
     if (boost) legend.push([`Boost ${signed(hass, boost)}`, "heating"]);
   }
+  // The warm-up runs at a power of its own: the target is what comes after it, said in the line.
+  const warming = reason === "Warming up";
+  if (warming && target !== null) {
+    line = said(config.mode) === "Power level" ? `Then your ${percent(target)}`
+      : parts ? `Then the thermostat sets ${percent(target)}` : `Then the fallback power of ${percent(target)}`;
+  }
   const off = reason === "Not heating";
   return {
     value: off ? "Off" : running > 0 ? percent(running) : POWER_STEP[reason] || percent(0),
-    level: off ? 0 : Math.min(100, running), pieces: parts && !off ? powerPieces(running, parts) : [],
-    target: off ? null : target, tone, words: words.replace("#", target === null ? "" : percent(target)).trim(), line, legend, reasoned: true,
+    level: off ? 0 : Math.min(100, running), pieces: parts && !off && !warming ? powerPieces(running, parts) : [],
+    target: off || warming ? null : target, tone, words: words.replace("#", target === null ? "" : percent(target)).trim(), line, legend, reasoned: true,
   };
 }
 
