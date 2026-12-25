@@ -119,7 +119,7 @@ Home Assistant puts the heater's name in front and builds the entity id from bot
 | Fan voltage | The fan's voltage. |
 | Power demand | The power the heater is burning at. |
 | Target power |  |
-| Power from room temperature |  |
+| Power from thermostat |  |
 | Power from boost |  |
 | Altitude | The altitude the altitude fuel trim goes by. |
 | Priming time left | Seconds left while the fuel pump is priming; 0 otherwise. |

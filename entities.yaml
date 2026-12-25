@@ -82,7 +82,7 @@ glow_plug_current: {domain: sensor, name: Glow plug current, note: The glow plug
 fan_voltage: {domain: sensor, name: Fan voltage, note: The fan's voltage.}
 power_demand: {domain: sensor, name: Power demand, note: The power the heater is burning at.}
 target_power: {domain: sensor, name: Target power}
-power_from_room_temperature: {domain: sensor, name: Power from room temperature}
+power_from_thermostat: {domain: sensor, name: Power from thermostat}
 power_from_boost: {domain: sensor, name: Power from boost}
 altitude: {domain: sensor, name: Altitude, note: The altitude the altitude fuel trim goes by.}
 priming_time_left: {domain: sensor, name: Priming time left, note: Seconds left while the fuel pump is priming; 0 otherwise.}
