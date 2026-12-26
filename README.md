@@ -48,7 +48,8 @@ The cards are the plugin's own, in its one file, in the colours of a light or a 
 
 It finds the heater's entities by itself, whatever the heater or its entities were renamed to, and
 leaves out what a board does not have. An update of the plugin updates the dashboard, and the dashboard
-works with a board on any 1.x firmware. It needs Home Assistant 2026.11 or newer, and the board added to Home Assistant (see [Before you start](#before-you-start)).
+works with a board on any 1.x firmware. It needs Home Assistant 2026.11 or newer, and the board added to
+Home Assistant (see [Before you start](#before-you-start)).
 
 1. In **Settings > Marketplace**, open the menu and pick **Custom repositories**. Add
    `https://github.com/flamekeeper-heater/home-assistant` with the type **Dashboard**, then install
@@ -108,7 +109,7 @@ and so on), or the second copy replaces the first.
 | `dist/`, `docs/entities.md` | Built from the above by `tools/build.py`. |
 | `tools/sync_entities.py` | Rewrites or checks `entities.yaml` against the firmware, with the notes of the board's settings; checks the alert blueprint's alerts and their sentences, and the states the pages and cards test. |
 | `tests/` | The strategy and the cards (`node --test tests/*.test.mjs`), the alert blueprint's templates (Python). |
-| `design/mockups/` | Pictures of the pages, with made-up readings. |
+| `design/mockups/` | The pictures above, with made-up readings. |
 
 With the [firmware](https://github.com/flamekeeper-heater/firmware) checked out beside this folder:
 
